@@ -1,0 +1,10 @@
+# Asli token/secret wali file kabhi GitHub pe nahi jani chahiye
+.env
+# Python ki apni banayi files
+__pycache__/
+*.pyc
+# Scanner ka roz ka state aur data cache
+state/
+# Dashboard ki local files
+dashboard/uploaded/
+dashboard/live_state/
