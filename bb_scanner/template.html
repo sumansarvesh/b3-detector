@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BB squeeze scanner</title>
+<meta name="claude:search" content="A mobile scanner for NSE F&O stocks that finds Bollinger Band squeeze, flat bands and breakouts candle by candle on 15-minute and 1-hour charts. You pick a date and a 15-minute time slot, set squeeze and flatness limits, filter for pre-breakout plus upside or downside breakout, sort any column, and tap a stock to see how each later candle moved. It looks like a compact engineering datasheet with a blue title strip, a dense sortable table and a small candle chart. Also called a BB squeeze screener or breakout scanner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#10131c,#e8ebf5);--mut:light-dark(#5b6275,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcef,#262e48);--blue:#1240e0;--acc:light-dark(#1240e0,#8aa4ff);--hit:light-dark(#d7f5df,#0f3a22);--hitink:light-dark(#0b6b2c,#7fe0a0);--neg:light-dark(#b3261e,#ff8a80);--negbg:light-dark(#fde3e1,#3d1414);--head:light-dark(#f7f9ff,#10162a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+.num,td,input[type=number],select,.count b,.sum b{font-family:Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--blue);color:#fff;padding:14px 16px 12px}
+h1{font:700 26px/1.08 "Space Grotesk",sans-serif;margin:0 0 4px}
+header p{margin:0;font-size:13px;opacity:.92}
+header .date{display:inline-block;margin-top:6px;background:#fff;color:var(--blue);font:600 13px Roboto,sans-serif;padding:3px 8px;border-radius:4px}
+header .live{background:#ffe066;color:#3a2a00}
+main{max-width:1240px;margin:0 auto;padding:12px 12px 0}
+details.set{background:var(--zone);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+details.set>summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none;display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:44px}
+details.set>summary::after{content:"Show";font-weight:500;color:var(--acc);font-size:14px}
+details.set[open]>summary::after{content:"Hide"}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:0 12px 12px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 10px 10px;margin:0;background:var(--bg)}
+legend{font:600 14px "Space Grotesk",sans-serif;padding:0 4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+label{display:block;font-size:12.5px;color:var(--mut)}
+input[type=number],input[type=search],select{width:100%;font-size:16px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px;margin-top:2px}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.sub{font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.must{display:flex;flex-wrap:wrap;gap:6px}
+.must label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:22px;padding:0 12px;min-height:40px;color:var(--ink);font-size:14px;background:var(--bg);cursor:pointer}
+.must input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,th:focus-visible,tr:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pick{display:flex;gap:8px;align-items:flex-end;margin:0 0 8px}
+.pick button{min-width:44px;min-height:44px;font-size:16px}
+.pick label{flex:1}
+.bar{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.bar input{flex:1}
+.count{font-size:13px;color:var(--mut);white-space:nowrap}
+.count b{color:var(--ink);font-size:16px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--zone)}
+.sum:empty{display:none}
+.sum b{color:var(--ink);font-size:15px}
+.wrap{overflow:auto;max-height:calc(100vh - 150px);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;z-index:2;background:var(--head);font:600 12px Inter,sans-serif;color:var(--mut);cursor:pointer;user-select:none;vertical-align:bottom;line-height:1.25}
+th small{display:block;font-weight:500;font-size:11px}
+th.on{color:var(--acc)}
+th .ar{font-size:10px}
+#tbl th:first-child,#tbl td:first-child{position:sticky;left:0;text-align:left;background:var(--bg);z-index:1;font-family:Inter,sans-serif;font-weight:600;border-right:1px solid var(--line)}
+#tbl th:first-child{z-index:3;background:var(--head)}
+#body tr{cursor:pointer}
+td.hit{background:var(--hit);color:var(--hitink);font-weight:500}
+td.pos{color:var(--hitink);font-weight:500}
+td.neg{color:var(--neg);font-weight:500}
+td.lab{text-align:left;font-family:Inter,sans-serif}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;margin-right:3px;background:var(--hit);color:var(--hitink)}
+.tag.dn{background:var(--negbg);color:var(--neg)}
+.tag.pre{background:var(--zone);color:var(--acc)}
+.notes{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+.notes p{margin:4px 0}
+#msg{font-size:13px;color:var(--mut);padding:20px 4px}
+.pdf{position:fixed;right:14px;bottom:14px;z-index:9;background:#14a44d;color:#fff;border:0;border-radius:24px;min-height:46px;padding:0 18px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#pdfnote{position:fixed;right:14px;bottom:66px;z-index:9;font-size:12.5px;background:var(--zone);border:1px solid var(--line);padding:6px 10px;border-radius:6px;max-width:280px}
+#pdfnote:empty{display:none}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.45);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#sheet .box{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:12px 12px 0 0;padding:12px 14px 20px}
+#sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#sheet h2{font:700 20px/1.15 "Space Grotesk",sans-serif;margin:0}
+#sheet .meta{font-size:13px;color:var(--mut);margin:2px 0 8px}
+#sheet .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+#sheet .kpi div{background:var(--zone);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--mut)}
+#sheet .kpi b{display:block;font:700 17px Roboto,sans-serif;color:var(--ink)}
+#chart{width:100%;height:230px;display:block}
+#chart text{font:11px Roboto,sans-serif;fill:var(--mut)}
+#sheet table{font-size:13px}
+#sheet td:first-child,#sheet th:first-child{text-align:left}
+#sheet th{position:static;cursor:default}
+.legend{font-size:11.5px;color:var(--mut);margin:2px 0 6px}
+@media(prefers-reduced-motion:no-preference){#sheet .box{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
+@media print{.no-print{display:none!important}body{padding:0;background:#fff;color:#000}header{background:#fff;color:#000;padding:0 0 6px}header .date{border:1px solid #000}.wrap{max-height:none;overflow:visible;border:0}th,#tbl td:first-child,#tbl th:first-child{position:static}table{font-size:9px}td.hit{background:#e6f6ea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <h1>BB squeeze &amp; breakout scanner</h1>
+  <p>NSE F&amp;O stocks, Bollinger Band (20, 2), checked candle by candle on 15-min and 1-hour charts</p>
+  <span class="date" id="dlabel">Loading…</span> <span class="date" id="nlabel"></span>
+</header>
+<main>
+  <div class="pick no-print">
+    <button type="button" id="dprev" aria-label="Previous day">◀</button>
+    <label>Date<select id="dt"></select></label>
+    <button type="button" id="dnext" aria-label="Next day">▶</button>
+  </div>
+  <div class="pick no-print">
+    <button type="button" id="tprev" aria-label="Previous candle">◀</button>
+    <label>15-min candle (ending at)<select id="tm"></select></label>
+    <button type="button" id="tnext" aria-label="Next candle">▶</button>
+  </div>
+
+  <details class="set no-print" id="setbox" open>
+    <summary>Settings and filters <span id="sumtxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
+    <div class="grid">
+      <fieldset>
+        <legend>15M</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r15" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l15" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f15" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n15" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps" value="0.2" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>1H</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r1h" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l1h" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f1h" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n1h" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+        </div>
+        <p class="hint">Hourly candles start 9:15. At a time inside an hour, the running hourly candle uses the latest 15-min close, like a live chart.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Setup</legend>
+        <div class="row2">
+          <label>Show<select id="mode">
+            <option value="pb">Pre-breakout (N-1) + breakout (N)</option>
+            <option value="pre">Pre-breakout now (watch list)</option>
+            <option value="bo">Breakout only</option>
+            <option value="all">All stocks</option>
+          </select></label>
+          <label>Breakout side<select id="side">
+            <option value="both">Both, up and down</option>
+            <option value="up">Up only (close above upper band)</option>
+            <option value="dn">Down only (close below lower band)</option>
+          </select></label>
+        </div>
+        <p class="sub">Pre-breakout needs</p>
+        <div class="must">
+          <label><input type="checkbox" id="p_s15" checked>15M squeeze</label>
+          <label><input type="checkbox" id="p_f15" checked>15M flat</label>
+          <label><input type="checkbox" id="p_s1h">1H squeeze</label>
+          <label><input type="checkbox" id="p_f1h">1H flat</label>
+        </div>
+        <p class="sub">Also needed at candle N</p>
+        <div class="must">
+          <label><input type="checkbox" id="m_s15">15M squeeze</label>
+          <label><input type="checkbox" id="m_f15">15M flat</label>
+          <label><input type="checkbox" id="m_s1h">1H squeeze</label>
+          <label><input type="checkbox" id="m_f1h">1H flat</label>
+          <label><input type="checkbox" id="m_pps">PP near 20 SMA</label>
+        </div>
+        <div class="btns"><button type="button" id="reset">Reset to default</button></div>
+      </fieldset>
+    </div>
+  </details>
+
+  <div class="bar no-print">
+    <input type="search" id="q" placeholder="Search symbol" autocomplete="off" aria-label="Search symbol">
+    <span class="count"><b id="cnt">0</b> / <span id="tot">0</span></span>
+  </div>
+  <div class="sum" id="sum"></div>
+
+  <div class="wrap" id="wrap">
+    <table id="tbl">
+      <thead><tr id="hdr"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+    <div id="msg">Loading data for 218 stocks…</div>
+  </div>
+
+  <div class="notes">
+    <p><b>N</b> is the 15-min candle you pick (09:30 = the 09:15 to 09:30 candle). <b>Whole day</b> shows, for each stock, the first candle of the day that meets your setup. Tap a stock to see how every later candle of that day moved.</p>
+    <p><b>Pre-breakout</b> = your ticked conditions at candle N-1 (the candle before N, even if it was the previous day's last candle). <b>Breakout</b> = candle N closes above the upper band (up) or below the lower band (down).</p>
+    <p><b>Squeeze %</b> = how far the band width is below its average over the lookback; squeeze when width &lt; ratio × average. <b>Flat %</b> = the biggest move of the upper, middle or lower band over the last N candles, as % of its level. Both run on the continuous candle series, with no break between days.</p>
+    <p><b>PP-20SMA %</b> = |PP − 15-min 20 SMA at candle N| ÷ PP × 100. <b>R3-PP %</b> = (R3 − PP) ÷ PP × 100. PP = (H + L + C) ÷ 3 and R3 = H + 2 × (PP − L), from the previous session's high, low and close, so they are fixed from the first candle of the day.</p>
+    <p><b>Max fav %</b>, <b>Max adv %</b> and <b>End %</b> measure from the close of breakout candle N to the day's last candle, in the breakout's direction: Max fav uses the best high (or low for a breakdown), Max adv the worst, End the last close. Data from Yahoo Finance 15-min candles; daily high, low and close match NSE bhavcopy. Scan signals only, not a buy or sell call.</p>
+  </div>
+</main>
+
+<div id="sheet" class="no-print" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="top"><div><h2 id="shTitle"></h2><div class="meta" id="shMeta"></div></div><button type="button" id="shClose">Close</button></div>
+    <div class="kpi" id="shKpi"></div>
+    <svg id="chart" role="img" aria-label="15-min candles of the day with Bollinger Bands"></svg>
+    <div class="legend">Grey lines: Bollinger upper, middle (20 SMA), lower. Dashed: PP. Blue band: candle N.</div>
+    <table><thead><tr><th>Candle</th><th>Close</th><th>Move %</th><th>Best %</th><th>Worst %</th></tr></thead><tbody id="shRows"></tbody></table>
+  </div>
+</div>
+
+<button type="button" class="pdf no-print" id="pdfbtn">Save as PDF</button>
+<div id="pdfnote" class="no-print" aria-live="polite"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const DEF={r15:0.7,l15:20,f15:0.2,n15:8,pps:0.2,r1h:0.7,l1h:20,f1h:0.2,n1h:8};
+const SEL={mode:"pb",side:"both"};
+const PRE=[["p_s15","S15"],["p_f15","F15"],["p_s1h","S1H"],["p_f1h","F1H"]];
+const MUST=[["m_s15","S15"],["m_f15","F15"],["m_s1h","S1H"],["m_f1h","F1H"],["m_pps","PPS"]];
+const PREDEF={p_s15:true,p_f15:true,p_s1h:false,p_f1h:false};
+const SLOT=Array.from({length:25},(_,k)=>{const m=570+15*k;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
+const COLS=[
+  {k:"s",t:"Symbol",txt:1},
+  {k:"t",t:"Time",sub:"candle N",time:1},
+  {k:"c",t:"Price",sub:"close N",d:2},
+  {k:"pps",t:"PP-20SMA %",sub:"at N",d:3,hit:"PPS"},
+  {k:"r3",t:"R3-PP %",sub:"today",d:2},
+  {k:"sq15",t:"15M",sub:"Sq %",d:1,hit:"S15"},
+  {k:"bw15",t:"15M",sub:"BBW %",d:2},
+  {k:"fl15",t:"15M",sub:"Flat %",d:3,hit:"F15"},
+  {k:"sq1h",t:"1H",sub:"Sq %",d:1,hit:"S1H"},
+  {k:"bw1h",t:"1H",sub:"BBW %",d:2},
+  {k:"fl1h",t:"1H",sub:"Flat %",d:3,hit:"F1H"},
+  {k:"mfe",t:"Max fav %",sub:"after N",d:2,sign:1},
+  {k:"mae",t:"Max adv %",sub:"after N",d:2,sign:1},
+  {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
+  {k:"nl",t:"Labels",lab:1}
+];
+let DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="t",sortDir=1;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
+const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
+function params(){return {r15:num("r15"),l15:ci("l15",5,50),f15:num("f15"),n15:ci("n15",2,30),pps:num("pps"),r1h:num("r1h"),l1h:ci("l1h",5,50),f1h:num("f1h"),n1h:ci("n1h",2,30)}}
+
+// ---------- data preparation ----------
+function bandsFull(C){
+  const n=C.length,up=new Float64Array(n).fill(NaN),mid=new Float64Array(n).fill(NaN),lo=new Float64Array(n).fill(NaN),bw=new Float64Array(n).fill(NaN);
+  for(let i=19;i<n;i++){
+    let s=0;for(let j=i-19;j<=i;j++)s+=C[j];
+    const m=s/20;let v=0;for(let j=i-19;j<=i;j++)v+=(C[j]-m)**2;
+    const sd=Math.sqrt(v/20);mid[i]=m;up[i]=m+2*sd;lo[i]=m-2*sd;bw[i]=(up[i]-lo[i])/m;
+  }
+  return {up,mid,lo,bw};
+}
+function prep(x){
+  const slot=new Array(ND*25).fill(null);let p=null,j=0;
+  x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=[p,x.x[2*j],x.x[2*j+1]];j++});
+  const C=[],H=[],L=[],O=[],pos=new Int32Array(ND*25).fill(-1),first=new Int32Array(ND).fill(-1),last=new Int32Array(ND).fill(-1),bslot=[];
+  const HC=[],hcnt=new Int32Array(ND*7);
+  for(let di=0;di<ND;di++){
+    let cur=-1;
+    for(let k=0;k<25;k++){
+      const b=slot[di*25+k];
+      if(b){
+        const c=b[0]/100,isFirst=first[di]<0;
+        const o=isFirst&&x.f&&x.f[di]!=null?x.f[di]/100:(C.length?C[C.length-1]:c);
+        C.push(c);H.push(c+b[1]/100);L.push(c-b[2]/100);O.push(o);bslot.push(di*25+k);
+        cur=C.length-1;if(isFirst)first[di]=cur;last[di]=cur;
+      }
+      pos[di*25+k]=cur;
+    }
+    for(let g=0;g<7;g++){
+      hcnt[di*7+g]=HC.length;
+      let lc=null;for(let k=g*4;k<Math.min(25,g*4+4);k++){const b=slot[di*25+k];if(b)lc=b[0]/100}
+      if(lc!==null)HC.push(lc);
+    }
+  }
+  return {s:x.n,d:x.d.map(r=>r&&r.map(v=>v/100)),C,H,L,O,pos,first,last,bslot,HC,hcnt,b:bandsFull(C)};
+}
+
+// ---------- indicators at a candle ----------
+function st15(S,i,L,N){
+  if(i<19+Math.max(L,N)-1)return null;
+  const b=S.b;let avg=0;for(let j=i-L+1;j<=i;j++)avg+=b.bw[j];avg/=L;
+  let fl=0;
+  for(const a of [b.up,b.mid,b.lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=i-N+1;j<=i;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
+  return {sq:(1-b.bw[i]/avg)*100,bw:b.bw[i]*100,fl};
+}
+function stH(S,di,k,L,N){
+  // hourly series: completed hourly candles before the running one, plus the running candle at the latest close
+  if(k<0){di--;k=24}
+  if(di<0)return null;
+  const i=S.pos[di*25+k];if(i<0)return null;
+  const g=Math.min(6,Math.floor(k/4)),base=S.hcnt[di*7+g],W=Math.max(L,N),T=19+W;
+  if(base+1<T)return null;
+  const t=S.HC.slice(base-T+1,base);t.push(S.C[i]);
+  const up=[],mid=[],lo=[],bw=[];
+  for(let p=19;p<T;p++){let s=0;for(let j=p-19;j<=p;j++)s+=t[j];const m=s/20;let v=0;for(let j=p-19;j<=p;j++)v+=(t[j]-m)**2;const sd=Math.sqrt(v/20);mid.push(m);up.push(m+2*sd);lo.push(m-2*sd);bw.push(4*sd/m)}
+  const n=bw.length;let avg=0;for(let j=n-L;j<n;j++)avg+=bw[j];avg/=L;
+  let fl=0;for(const a of [up,mid,lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=n-N;j<n;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
+  return {sq:(1-bw[n-1]/avg)*100,bw:bw[n-1]*100,fl};
+}
+function flags(a,h,P){return {S15:!!a&&a.sq>(1-P.r15)*100,F15:!!a&&a.fl<P.f15,S1H:!!h&&h.sq>(1-P.r1h)*100,F1H:!!h&&h.fl<P.f1h}}
+
+// evaluate stock S at date di, slot k. Returns null when there is not enough data.
+function evalAt(S,di,k,P,want){
+  const i=S.pos[di*25+k];if(i<1)return null;
+  const a=st15(S,i,P.l15,P.n15);if(!a)return null;
+  const h=stH(S,di,k,P.l1h,P.n1h);
+  const f=flags(a,h,P);
+  const b=S.b,dir=S.C[i]>b.up[i]?1:S.C[i]<b.lo[i]?-1:0;
+  // pre-breakout conditions at candle N-1 (previous candle in the continuous series)
+  let pre=true;
+  if(want.pre.length){
+    const ps=S.bslot[i-1],pdi=Math.floor(ps/25),pk=ps%25;
+    const ap=want.pre.some(t=>t[1]==="S15"||t[1]==="F15")?st15(S,i-1,P.l15,P.n15):null;
+    const hp=want.pre.some(t=>t[1]==="S1H"||t[1]==="F1H")?stH(S,pdi,pk,P.l1h,P.n1h):null;
+    const fp=flags(ap,hp,P);pre=want.pre.every(t=>fp[t[1]]);
+  }
+  const prev=di>0?S.d[di-1]:null;
+  let pps=NaN,r3=NaN;
+  if(prev){const [H,Lo,C]=prev,pp=(H+Lo+C)/3;pps=Math.abs(pp-b.mid[i])/pp*100;r3=(H+2*(pp-Lo)-pp)/pp*100}
+  f.PPS=pps<=P.pps;
+  return {S,di,i,k:S.bslot[i]%25,f,dir,pre,a,h,pps,r3};
+}
+function passes(e,mode,side,must,want){
+  const sideOk=side==="both"?e.dir!==0:side==="up"?e.dir===1:e.dir===-1;
+  if(mode==="pb"&&!(e.pre&&sideOk))return false;
+  if(mode==="bo"&&!sideOk)return false;
+  if(mode==="pre"&&!(want.pre.length?want.pre.every(t=>e.f[t[1]]):true))return false;
+  return must.every(t=>e.f[t[1]]);
+}
+function result(S,i,dir,di){
+  const lastI=S.last[di];if(i>=lastI||!dir)return null;
+  const c0=S.C[i];let mfe=-Infinity,mae=Infinity;
+  for(let j=i+1;j<=lastI;j++){
+    const fav=dir>0?(S.H[j]-c0)/c0*100:(c0-S.L[j])/c0*100,adv=dir>0?(S.L[j]-c0)/c0*100:(c0-S.H[j])/c0*100;
+    mfe=Math.max(mfe,fav);mae=Math.min(mae,adv);
+  }
+  return {mfe,mae,end:(S.C[lastI]-c0)/c0*100*dir};
+}
+
+// ---------- main compute ----------
+function compute(){
+  if(!STK.length||DI<0)return;
+  const P=params(),mode=$("mode").value,side=$("side").value,tv=$("tm").value;
+  const want={pre:PRE.filter(t=>$(t[0]).checked)};
+  const must=MUST.filter(t=>$(t[0]).checked);
+  const lastK=maxSlot();
+  rows=[];
+  for(const S of STK){
+    let e=null;
+    const tryK=k=>{const x=evalAt(S,DI,k,P,want);return x&&x.di===DI&&S.bslot[x.i]>=DI*25&&passes(x,mode,side,must,want)?x:null};
+    if(tv==="all"){
+      if(mode==="all")e=tryK(lastK);
+      else for(let k=0;k<=lastK&&!e;k++){e=tryK(k);if(e&&e.k!==k)e=null}
+    }else e=tryK(Math.min(+tv,lastK));
+    if(!e)continue;
+    const r={S,e,s:S.s,t:e.k,c:S.C[e.i],pps:e.pps,r3:e.r3,sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,
+      sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN};
+    const res=result(S,e.i,e.dir,DI);
+    r.mfe=res?res.mfe:NaN;r.mae=res?res.mae:NaN;r.end=res?res.end:NaN;
+    r.tags=[];
+    if(e.dir===1)r.tags.push(["BO ↑",""]);if(e.dir===-1)r.tags.push(["BO ↓","dn"]);
+    if(e.pre&&want.pre.length)r.tags.push(["PRE","pre"]);
+    for(const t of ["S15","F15","S1H","F1H"])if(e.f[t])r.tags.push([t,""]);
+    if(e.f.PPS)r.tags.push(["PP~SMA",""]);
+    r.nl=r.tags.length;
+    rows.push(r);
+  }
+  render();
+}
+function fmt(v,d){return isFinite(v)?v.toFixed(d):"—"}
+function render(){
+  const q=$("q").value.trim().toUpperCase();
+  view=rows.filter(r=>!q||r.s.includes(q));
+  const col=COLS.find(c=>c.k===sortK)||COLS[1];
+  view.sort((a,b)=>{
+    if(col.txt)return sortDir*a.s.localeCompare(b.s);
+    const x=a[sortK],y=b[sortK],fx=isFinite(x),fy=isFinite(y);
+    if(!fx||!fy)return fx===fy?a.s.localeCompare(b.s):fx?-1:1;
+    return sortDir*(x-y)||a.s.localeCompare(b.s);
+  });
+  $("hdr").innerHTML=COLS.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
+  $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0">`+COLS.map(c=>{
+    if(c.txt)return `<td>${esc(r.s)}</td>`;
+    if(c.time)return `<td>${SLOT[r.t]}</td>`;
+    if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
+    const v=r[c.k];let cls=c.hit&&r.e.f[c.hit]?"hit":"";
+    if(c.sign&&isFinite(v))cls=v>0?"pos":v<0?"neg":"";
+    return `<td class="${cls}">${fmt(v,c.d)}</td>`;
+  }).join("")+"</tr>").join("");
+  $("cnt").textContent=view.length;$("tot").textContent=STK.length;
+  $("msg").textContent=view.length?"":"No stock meets this setup at this candle. Try Whole day, the other side, or looser limits.";
+  $("msg").style.display=view.length?"none":"block";
+  summary();
+  $("sumtxt").textContent=($("mode").selectedOptions[0]?.textContent||"")+" · "+($("side").selectedOptions[0]?.textContent||"");
+  save();
+}
+function summary(){
+  const br=view.filter(r=>r.e.dir!==0);
+  if(!br.length){$("sum").innerHTML="";return}
+  const up=br.filter(r=>r.e.dir>0).length,dn=br.length-up,res=br.filter(r=>isFinite(r.end));
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+  const win=res.filter(r=>r.end>0).length;
+  $("sum").innerHTML=`<span>Breakouts <b>${up}</b> up · <b>${dn}</b> down</span>`+
+    (res.length?`<span>End in favour <b>${Math.round(win/res.length*100)}%</b> of ${res.length}</span><span>Avg end <b>${fmt(avg(res.map(r=>r.end)),2)}%</b></span><span>Avg max fav <b>${fmt(avg(res.map(r=>r.mfe)),2)}%</b></span><span>Avg max adv <b>${fmt(avg(res.map(r=>r.mae)),2)}%</b></span>`:"");
+}
+
+// ---------- detail sheet ----------
+let shown=null;
+function openSheet(r){
+  if(!r)return;
+  shown=r;const S=r.S,e=r.e,di=DI,dir=e.dir;
+  $("shTitle").textContent=S.s+(dir>0?"  ↑ breakout":dir<0?"  ↓ breakdown":"");
+  $("shMeta").textContent=`${dayText(di)} · candle N ${SLOT[e.k]} · close ${fmt(S.C[e.i],2)}`+(dir?"":" · no breakout, moves shown from this close");
+  const res=result(S,e.i,dir,di);
+  $("shKpi").innerHTML=res?`<div>Max fav<b>${fmt(res.mfe,2)}%</b></div><div>Max adv<b>${fmt(res.mae,2)}%</b></div><div>End<b>${fmt(res.end,2)}%</b></div>`:
+    `<div>15M squeeze<b>${fmt(e.a.sq,1)}%</b></div><div>15M flat<b>${fmt(e.a.fl,3)}%</b></div><div>PP-SMA<b>${fmt(e.pps,3)}%</b></div>`;
+  const c0=S.C[e.i],sgn=dir||1,l=S.last[di];
+  let best=-Infinity,worst=Infinity,html="";
+  for(let j=e.i+1;j<=l;j++){
+    const mv=(S.C[j]-c0)/c0*100*sgn,fav=sgn>0?(S.H[j]-c0)/c0*100:(c0-S.L[j])/c0*100,adv=sgn>0?(S.L[j]-c0)/c0*100:(c0-S.H[j])/c0*100;
+    best=Math.max(best,fav);worst=Math.min(worst,adv);
+    html+=`<tr><td>${SLOT[S.bslot[j]%25]}</td><td>${fmt(S.C[j],2)}</td><td class="${mv>0?"pos":mv<0?"neg":""}">${fmt(mv,2)}</td><td class="pos">${fmt(best,2)}</td><td class="neg">${fmt(worst,2)}</td></tr>`;
+  }
+  $("shRows").innerHTML=html||`<tr><td colspan="5">No later candle on this day yet.</td></tr>`;
+  $("sheet").hidden=false;drawChart();$("shClose").focus();
+}
+function closeSheet(){$("sheet").hidden=true;shown=null}
+function drawChart(){
+  if(!shown)return;
+  const svg=$("chart"),W=svg.clientWidth||600,Hh=230,S=shown.S,e=shown.e,di=DI;
+  const f=S.first[di],l=S.last[di],from=Math.max(19,f-6),idx=[];for(let j=from;j<=l;j++)idx.push(j);
+  if(!idx.length)return;
+  const prev=di>0?S.d[di-1]:null,pp=prev?(prev[0]+prev[1]+prev[2])/3:NaN;
+  let mn=Infinity,mx=-Infinity;
+  for(const j of idx){mn=Math.min(mn,S.L[j],S.b.lo[j]);mx=Math.max(mx,S.H[j],S.b.up[j])}
+  if(isFinite(pp)){mn=Math.min(mn,pp);mx=Math.max(mx,pp)}
+  const padL=4,padR=56,padT=8,padB=20,n=idx.length,cw=(W-padL-padR)/n;
+  const y=v=>padT+(mx-v)/(mx-mn||1)*(Hh-padT-padB),x=p=>padL+cw*(p+.5);
+  let s=`<rect x="${x(idx.indexOf(e.i))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#1240e0" opacity=".16"/>`;
+  if(f>from)s+=`<line x1="${padL+cw*(f-from)}" x2="${padL+cw*(f-from)}" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" opacity=".25"/>`;
+  for(const key of ["up","mid","lo"]){const pts=idx.map((j,p)=>`${x(p).toFixed(1)},${y(S.b[key][j]).toFixed(1)}`).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="#8a93a8" stroke-width="${key==="mid"?1.6:1}"/>`}
+  if(isFinite(pp))s+=`<line x1="${padL}" x2="${W-padR}" y1="${y(pp)}" y2="${y(pp)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".7"/><text x="${W-padR+4}" y="${y(pp)+4}">PP ${pp.toFixed(1)}</text>`;
+  idx.forEach((j,p)=>{
+    const o=S.O[j],c=S.C[j],col=c>=o?"#1a9e4b":"#d33a2f",bw=Math.max(1,cw*.62);
+    s+=`<line x1="${x(p)}" x2="${x(p)}" y1="${y(S.H[j])}" y2="${y(S.L[j])}" stroke="${col}"/><rect x="${x(p)-bw/2}" y="${y(Math.max(o,c))}" width="${bw}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`;
+  });
+  s+=`<text x="${W-padR+4}" y="${padT+10}">${mx.toFixed(1)}</text><text x="${W-padR+4}" y="${Hh-padB}">${mn.toFixed(1)}</text>`;
+  for(const kk of [0,8,16,24]){const p=idx.findIndex(j=>S.bslot[j]===di*25+kk);if(p>=0)s+=`<text x="${x(p)}" y="${Hh-5}" text-anchor="middle">${SLOT[kk]}</text>`}
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);svg.style.color=getComputedStyle(document.body).color;svg.innerHTML=s;
+}
+const chartRO=new ResizeObserver(()=>{if(shown)drawChart()});chartRO.observe($("chart"));
+
+// ---------- date / time ----------
+function dayText(di){const dt=new Date(DATES[di]+"T12:00:00");return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function maxSlot(){return PART&&DATES[DI]===PART.date?PART.k:24}
+function fillTimes(){
+  const keep=$("tm").value,m=maxSlot();
+  $("tm").innerHTML=`<option value="all">Whole day (first signal)</option>`+SLOT.slice(0,m+1).map((t,k)=>`<option value="${k}">${t}</option>`).join("");
+  $("tm").value=keep&&(keep==="all"||+keep<=m)?keep:"all";
+}
+function setDay(i){
+  DI=Math.max(START,Math.min(ND-1,i));$("dt").value=String(DI);
+  const live=PART&&DATES[DI]===PART.date;
+  $("dlabel").textContent=live?`Live: ${dayText(DI)}, till ${SLOT[PART.k]}`:`Data: ${dayText(DI)}`;
+  $("dlabel").classList.toggle("live",!!live);
+  $("nlabel").textContent=`PP & R3 from ${dayText(DI-1)} H/L/C`;
+  $("dprev").disabled=DI<=START;$("dnext").disabled=DI>=ND-1;
+  fillTimes();setTime();
+}
+function setTime(){const v=$("tm").value;$("tprev").disabled=v==="all";$("tnext").disabled=v!=="all"&&+v>=maxSlot();compute()}
+$("dt").addEventListener("change",()=>setDay(+$("dt").value));
+$("dprev").addEventListener("click",()=>setDay(DI-1));
+$("dnext").addEventListener("click",()=>setDay(DI+1));
+$("tm").addEventListener("change",setTime);
+$("tprev").addEventListener("click",()=>{const v=$("tm").value;if(v==="all")return;$("tm").value=+v>0?String(+v-1):"all";setTime()});
+$("tnext").addEventListener("click",()=>{const v=$("tm").value;$("tm").value=v==="all"?"0":String(Math.min(maxSlot(),+v+1));setTime()});
+
+// ---------- events ----------
+$("hdr").addEventListener("click",ev=>{
+  const th=ev.target.closest("th");if(!th)return;const k=th.dataset.k;
+  if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="s"||k==="t"||k==="pps"||k.startsWith("fl")||k.startsWith("bw"))?1:-1}
+  render();
+});
+$("hdr").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.target.click()}});
+$("body").addEventListener("click",ev=>{const tr=ev.target.closest("tr");if(tr)openSheet(view[+tr.dataset.ix])});
+$("body").addEventListener("keydown",ev=>{if(ev.key==="Enter"){const tr=ev.target.closest("tr");if(tr)openSheet(view[+tr.dataset.ix])}});
+$("shClose").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",ev=>{if(ev.target===$("sheet"))closeSheet()});
+addEventListener("keydown",ev=>{if(ev.key==="Escape"&&shown)closeSheet()});
+for(const id of Object.keys(DEF))$(id).addEventListener("input",compute);
+for(const id of ["mode","side"])$(id).addEventListener("change",compute);
+for(const [id] of [...PRE,...MUST])$(id).addEventListener("change",compute);
+$("q").addEventListener("input",render);
+$("reset").addEventListener("click",()=>{
+  for(const id in DEF)$(id).value=DEF[id];for(const id in SEL)$(id).value=SEL[id];
+  for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;
+  sortK="t";sortDir=1;compute();
+});
+
+function settingsLine(){
+  const pre=PRE.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+")||"none";
+  const must=MUST.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+");
+  return `15M: ratio ${num("r15")}, lookback ${ci("l15",5,50)}, flat < ${num("f15")}% over ${ci("n15",2,30)}, PP-SMA <= ${num("pps")}%  |  1H: ratio ${num("r1h")}, lookback ${ci("l1h",5,50)}, flat < ${num("f1h")}% over ${ci("n1h",2,30)}  |  ${$("mode").selectedOptions[0]?.textContent||""}, ${$("side").selectedOptions[0]?.textContent||""}  |  pre-breakout: ${pre}${must?", also at N: "+must:""}`;
+}
+function save(){
+  try{const s={sortK,sortDir};for(const id in DEF)s[id]=$(id).value;for(const id in SEL)s[id]=$(id).value;for(const [id] of [...PRE,...MUST])s[id]=$(id).checked;localStorage.setItem("bbscan.v2",JSON.stringify(s))}catch(e){}
+}
+function restore(){
+  try{const s=JSON.parse(localStorage.getItem("bbscan.v2")||"null");if(!s)return;
+    for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null)$(id).value=s[id];
+    for(const [id] of [...PRE,...MUST])if(s[id]!=null)$(id).checked=s[id];
+    if(COLS.some(c=>c.k===s.sortK)){sortK=s.sortK;sortDir=s.sortDir===1?1:-1}}catch(e){}
+}
+
+// ---------- load (and live refresh where a meta.json is published next to the page) ----------
+restore();
+if(window.innerWidth<700)$("setbox").open=false;
+let metaStamp=null;
+async function load(again){
+  const r=await fetch("data.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+  let txt;
+  if(!again&&r.body&&r.body.getReader){
+    const rd=r.body.getReader(),dec=new TextDecoder();let got=0;const parts=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$("msg").textContent=`Loading data… ${(got/1048576).toFixed(1)} MB`}
+    parts.push(dec.decode());txt=parts.join("");
+  }else txt=await r.text();
+  if(!again){$("msg").textContent="Preparing 218 stocks…";await new Promise(ok=>setTimeout(ok,20))}
+  const j=JSON.parse(txt);
+  const keepDate=again&&DI>=0?DATES[DI]:null,keepTime=$("tm").value,wasLatest=DI===ND-1;
+  DATES=j.dates;ND=DATES.length;
+  STK=j.s.map(prep);
+  PART=null;if(j.partial&&j.partial.date){const k=SLOT.indexOf(j.partial.till);PART={date:j.partial.date,k:k<0?24:k}}
+  START=Math.min(10,ND-1);
+  $("dt").innerHTML=DATES.map((t,i)=>{if(i<START)return"";const dt=new Date(t+"T12:00:00");return `<option value="${i}">${esc(dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" ("+dt.toLocaleDateString("en-GB",{weekday:"short"})+")"+(PART&&PART.date===t?" live":""))}</option>`}).reverse().join("");
+  let di=ND-1;if(keepDate&&!wasLatest){const x=DATES.indexOf(keepDate);if(x>=0)di=x}
+  if(again)$("tm").value=keepTime;
+  setDay(di);
+  if(shown){const s=STK.find(x=>x.s===shown.S.s);closeSheet();if(s){const r2=rows.find(r=>r.s===s.s);if(r2)openSheet(r2)}}
+}
+async function poll(){
+  try{
+    const r=await fetch("meta.json",{cache:"no-store"});if(!r.ok)return;
+    const m=await r.json();
+    if(metaStamp!==null&&m.updated!==metaStamp)await load(true);
+    metaStamp=m.updated;
+    setTimeout(poll,120000);
+  }catch(e){}
+}
+load(false).then(()=>poll()).catch(()=>{$("msg").textContent="Could not load the stock data. Please reload the page."});
+
+// ---------- Save as PDF ----------
+let dl=null,libP=null;
+const libs=["https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"];
+function loadLibs(){if(libP)return libP;libP=libs.reduce((p,src)=>p.then(()=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})),Promise.resolve());return libP}
+setTimeout(()=>loadLibs().catch(()=>{libP=null}),2500);
+window.claude?.use?.("downloads").then(d=>{dl=d}).catch(()=>{});
+function note(t){$("pdfnote").textContent=t;if(t)setTimeout(()=>{if($("pdfnote").textContent===t)$("pdfnote").textContent=""},6000)}
+$("pdfbtn").addEventListener("click",async()=>{
+  if(!dl){try{window.print()}catch(e){note("Use your browser's Share > Print to save a PDF.")}return}
+  if(!window.jspdf){note("Preparing PDF…");try{await loadLibs()}catch(e){libP=null;note("Could not load the PDF tool. Check your internet and try again.");return}}
+  try{
+    const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
+    const tv=$("tm").value,when=tv==="all"?"whole day":"candle "+SLOT[+tv];
+    doc.setFont("helvetica","bold");doc.setFontSize(13);
+    doc.text(`BB squeeze & breakout scanner  |  ${$("dlabel").textContent}  |  ${when}`,30,28);
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);
+    doc.text(doc.splitTextToSize(settingsLine(),780),30,42);
+    doc.text(`${view.length} of ${STK.length} stocks. ${$("nlabel").textContent}. Scan signals only, not a buy or sell call.`,30,64);
+    const head=[COLS.map(c=>c.t+(c.sub?" "+c.sub:""))];
+    const body=view.map(r=>COLS.map(c=>c.txt?r.s:c.time?SLOT[r.t]:c.lab?r.tags.map(t=>t[0].replace("↑","up").replace("↓","down")).join(" "):fmt(r[c.k],c.d)));
+    doc.autoTable({head,body,startY:72,styles:{fontSize:7,cellPadding:2.5,halign:"right"},headStyles:{fillColor:[18,64,224],halign:"right"},
+      columnStyles:{0:{halign:"left",fontStyle:"bold"},[COLS.length-1]:{halign:"left"}},
+      didParseCell:h=>{if(h.section!=="body")return;const c=COLS[h.column.index],r=view[h.row.index];if(c&&c.hit&&r&&r.e.f[c.hit])h.cell.styles.fillColor=[215,245,223]}});
+    const fname=`BB scan ${$("dlabel").textContent.replace(/^(Live|Data): /,"").replace(/[ ,:]/g,"")}${tv==="all"?"":" "+SLOT[+tv].replace(":","")}.pdf`;
+    await dl.save({filename:fname,data:doc.output("blob")});
+    note("PDF saved.");
+  }catch(e){
+    const c=e&&e.code;
+    if(c==="declined")note("");
+    else if(c==="host_unavailable")note("This app can't save files. Open the page in a browser to save the PDF.");
+    else if(c==="rate_limited")note("A save is already waiting. Please try again in a moment.");
+    else note("Could not save the PDF. Please try again.");
+  }
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

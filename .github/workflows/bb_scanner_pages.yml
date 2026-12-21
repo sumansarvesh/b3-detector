@@ -1,0 +1,50 @@
+# BB Squeeze & Breakout Scanner — GitHub Pages par live dashboard
+# Market time (Mon–Fri) me har 15 min: Yahoo se 60 din ka 15-min data, aaj ki band ho chuki
+# candles tak, phir site banakar GitHub Pages par daalta hai. Koi API key/secret nahi chahiye.
+# IST = UTC + 5:30, isliye cron UTC me hai. Dhyan: GitHub ka schedule kabhi kabhi 5–15 min
+# (kabhi zyada) late chalta hai, ya bheed me ek run chhoot bhi sakta hai.
+name: BB Scanner Live (Pages)
+
+on:
+  schedule:
+    - cron: "2,17,32,47 4-9 * * 1-5"   # 9:32, 9:47 ... 15:17 IST
+    - cron: "2,17,47 10 * * 1-5"       # 15:32, 15:47 IST, aur 16:17 IST (poora din)
+  workflow_dispatch:                   # Actions tab → Run workflow se haath se
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: bb-scanner-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build site (Yahoo data, no key)
+        run: python bb_scanner/build_live.py _site/bbscanner
+      - name: Home page link
+        run: |
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=bbscanner/"><a href="bbscanner/">BB scanner</a>\n' > _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}bbscanner/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
