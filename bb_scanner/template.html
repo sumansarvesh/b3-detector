@@ -328,7 +328,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <p><b>Step 4, what happened after N.</b> From the 11:00 close of 75.87 to the end of the day: Max fav <span class="n">+1.75%</span> (high 77.20), Max adv <span class="n">-0.33%</span>, End <span class="n">+1.37%</span> (close 76.91). Tap the NHPC row on Home to see every later candle.</p>
     <h3 class="pt">4. Table</h3>
     <ul>
-      <li>By default the list is ordered by the length of candle N (high minus low, as % of close), shortest first. Among candles of about the same length (within 0.1%), the one with less wick (bald candle) comes first. After sorting by a column, press "Reset to default" to get this order back.</li>
+      <li>By default the list is ordered by the length of candle N (high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" to get this order back.</li>
       <li>Tap a column name to sort low to high; tap again for high to low.</li>
       <li>At first the table shows only Symbol, Time, Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
       <li>Green cells pass your settings. Labels: S9 (green bullish, red bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
@@ -690,8 +690,8 @@ function tmText(){return TM==="all"?"whole day":TM[0]==="f"?"5-min candle "+SLOT
 function compute(){
   if(!STK.length||DI<0)return;
   rows=scanDay(DI,TM,cfg());
-  // default order: candle N length (high-low, % of close) smallest first; candles in the same 0.1% band: less wick first
-  for(const r of rows)r.pri=isFinite(r.cs)?Math.floor(r.cs/0.1)*1000+r.wk:1e9;
+  // default order: candle N length (high-low, % of close) smallest first; equal length (to 0.01%): less wick first
+  for(const r of rows)r.pri=isFinite(r.cs)?Math.round(r.cs*100)*1000+r.wk:1e12;
   $("cap").innerHTML=`Results: <span>${esc(dayText(DI))}</span> · ${tmText()}${PART&&DATES[DI]===PART.date?" (live)":""}`;
   render();
 }
@@ -914,7 +914,7 @@ function restore(){
   try{let s=JSON.parse(localStorage.getItem("tpsscan.v5")||"null");if(!s){s=JSON.parse(localStorage.getItem("tpsscan.v4")||"null");if(s)delete s.sortK}if(!s)return;if(s.g_on!=null)$("g_on").checked=s.g_on;
     for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null)$(id).value=s[id];
     for(const [id] of [...PRE,...MUST])if(s[id]!=null)$(id).checked=s[id];
-    if(COLS.some(c=>c.k===s.sortK)){sortK=s.sortK;sortDir=s.sortDir===1?1:-1}}catch(e){}
+    /* sort is not restored: every visit starts in candle-length order */}catch(e){}
 }
 
 // ---------- load (and live refresh when meta.json changes) ----------
