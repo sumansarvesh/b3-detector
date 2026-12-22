@@ -1,9 +1,9 @@
-# BB Squeeze & Breakout Scanner — GitHub Pages par live dashboard
-# Market time (Mon–Fri) me har 15 min: Yahoo se 60 din ka 15-min data, aaj ki band ho chuki
-# candles tak, phir site banakar GitHub Pages par daalta hai. Koi API key/secret nahi chahiye.
+# TPS Breakout Scanner — GitHub Pages par live dashboard
+# Market time (Mon–Fri) me har 15 min: Yahoo se NIFTY, BANKNIFTY, SENSEX aur F&O stocks ka 60 din ka
+# 15-min (volume ke saath), 21 din ka 5-min data, aaj ki band ho chuki candles tak; phir site GitHub Pages par. Koi API key/secret nahi chahiye.
 # IST = UTC + 5:30, isliye cron UTC me hai. Dhyan: GitHub ka schedule kabhi kabhi 5–15 min
 # (kabhi zyada) late chalta hai, ya bheed me ek run chhoot bhi sakta hai.
-name: BB Scanner Live (Pages)
+name: TPS Breakout Scanner Live (Pages)
 
 on:
   schedule:
@@ -30,10 +30,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Build site (Yahoo data, no key)
-        run: python bb_scanner/build_live.py _site/bbscanner
+        run: python bb_scanner/update_dashboard.py --intraday --out _site/bbscanner
       - name: Home page link
         run: |
-          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=bbscanner/"><a href="bbscanner/">BB scanner</a>\n' > _site/index.html
+          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=bbscanner/"><a href="bbscanner/">TPS breakout scanner</a>\n' > _site/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

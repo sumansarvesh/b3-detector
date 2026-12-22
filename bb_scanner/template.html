@@ -3,23 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BB squeeze scanner</title>
-<meta name="claude:search" content="A mobile scanner for NSE F&O stocks that finds Bollinger Band squeeze, flat bands and breakouts candle by candle on 15-minute and 1-hour charts. You pick a date and a 15-minute time slot, set squeeze and flatness limits, filter for pre-breakout plus upside or downside breakout, sort any column, and tap a stock to see how each later candle moved. It looks like a compact engineering datasheet with a blue title strip, a dense sortable table and a small candle chart. Also called a BB squeeze screener or breakout scanner.">
+<title>TPS breakout scanner</title>
+<meta name="claude:search" content="TPS breakout scanner for NSE indices and F&O stocks: finds Bollinger Band squeeze, flat bands, breakouts and S9 candles candle by candle on 5-minute, 15-minute and 1-hour charts. You pick a date and a 15-minute time slot, set limits, filter setups, sort any column, tap a stock to see how each later candle moved, check option-side levels and run a backtest over past sessions. It looks like a compact engineering datasheet with a blue title strip, a tab bar and a dense sortable table. Also called a BB squeeze screener or breakout scanner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#10131c,#e8ebf5);--mut:light-dark(#5b6275,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcef,#262e48);--blue:#1240e0;--acc:light-dark(#1240e0,#8aa4ff);--hit:light-dark(#d7f5df,#0f3a22);--hitink:light-dark(#0b6b2c,#7fe0a0);--neg:light-dark(#b3261e,#ff8a80);--negbg:light-dark(#fde3e1,#3d1414);--head:light-dark(#f7f9ff,#10162a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#10131c,#e8ebf5);--mut:light-dark(#5b6275,#9aa3b8);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d6dcef,#262e48);--blue:#1240e0;--acc:light-dark(#1240e0,#8aa4ff);--hit:light-dark(#d7f5df,#0f3a22);--hitink:light-dark(#0b6b2c,#7fe0a0);--neg:light-dark(#b3261e,#ff8a80);--negbg:light-dark(#fde3e1,#3d1414);--head:light-dark(#f7f9ff,#10162a);--idx:light-dark(#fff4d6,#2e2610);--idxink:light-dark(#7a5200,#ffd36e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
-.num,td,input[type=number],select,.count b,.sum b{font-family:Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.num,td,input[type=number],select,.count b,.sum b,.kp b{font-family:Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:var(--blue);color:#fff;padding:14px 16px 12px}
-h1{font:700 26px/1.08 "Space Grotesk",sans-serif;margin:0 0 4px}
-header p{margin:0;font-size:13px;opacity:.92}
-header .date{display:inline-block;margin-top:6px;background:#fff;color:var(--blue);font:600 13px Roboto,sans-serif;padding:3px 8px;border-radius:4px}
-header .live{background:#ffe066;color:#3a2a00}
+h1{font:700 24px/1.12 "Space Grotesk",sans-serif;margin:0}
+header .by{margin:4px 0 0;font-size:13.5px;opacity:.92}
+nav{position:sticky;top:0;z-index:15;background:var(--blue);display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto}
+nav a{flex:1 0 auto;text-align:center;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 12px;border-radius:8px;background:rgba(255,255,255,.12);min-height:40px}
+nav a[aria-current=page]{background:#fff;color:var(--blue)}
+nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 main{max-width:1240px;margin:0 auto;padding:12px 12px 0}
+section[hidden]{display:none}
+.dates{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.date{display:inline-block;background:var(--zone);color:var(--acc);font:600 13px Roboto,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid var(--line)}
+.date.live{background:#ffe066;color:#3a2a00;border-color:#e6c200}
 details.set{background:var(--zone);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
 details.set>summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none;display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:44px}
 details.set>summary::after{content:"Show";font-weight:500;color:var(--acc);font-size:14px}
@@ -37,6 +43,7 @@ input[type=number],input[type=search],select{width:100%;font-size:16px;padding:8
 .must input{width:18px;height:18px;accent-color:var(--blue);margin:0}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,th:focus-visible,tr:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .pick{display:flex;gap:8px;align-items:flex-end;margin:0 0 8px}
@@ -56,19 +63,35 @@ th{position:sticky;top:0;z-index:2;background:var(--head);font:600 12px Inter,sa
 th small{display:block;font-weight:500;font-size:11px}
 th.on{color:var(--acc)}
 th .ar{font-size:10px}
-#tbl th:first-child,#tbl td:first-child{position:sticky;left:0;text-align:left;background:var(--bg);z-index:1;font-family:Inter,sans-serif;font-weight:600;border-right:1px solid var(--line)}
-#tbl th:first-child{z-index:3;background:var(--head)}
+.st th:first-child,.st td:first-child{position:sticky;left:0;text-align:left;background:var(--bg);z-index:1;font-family:Inter,sans-serif;font-weight:600;border-right:1px solid var(--line)}
+.st th:first-child{z-index:3;background:var(--head)}
 #body tr{cursor:pointer}
+tr.idx td,.st tr.idx td:first-child{background:var(--idx)}
+tr.idx td:first-child{color:var(--idxink)}
 td.hit{background:var(--hit);color:var(--hitink);font-weight:500}
 td.pos{color:var(--hitink);font-weight:500}
 td.neg{color:var(--neg);font-weight:500}
-td.lab{text-align:left;font-family:Inter,sans-serif}
+td.lab,td.txt{text-align:left;font-family:Inter,sans-serif}
 .tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;margin-right:3px;background:var(--hit);color:var(--hitink)}
 .tag.dn{background:var(--negbg);color:var(--neg)}
 .tag.pre{background:var(--zone);color:var(--acc)}
+.tag.idx{background:#f0b400;color:#2b1d00}
+.tag.s9u{background:#14a44d;color:#fff}
+.tag.s9d{background:#d33a2f;color:#fff}
 .notes{font-size:12.5px;color:var(--mut);margin:10px 0 0}
 .notes p{margin:4px 0}
-#msg{font-size:13px;color:var(--mut);padding:20px 4px}
+.msg{font-size:13px;color:var(--mut);padding:20px 4px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.kp div{background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--mut)}
+.kp b{display:block;font-size:22px;font-weight:700;color:var(--ink);line-height:1.15}
+h2{font:700 20px/1.2 "Space Grotesk",sans-serif;margin:16px 0 6px}
+h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
+.prose{max-width:760px;font-size:15px}
+.prose p,.prose li{margin:6px 0}
+.prose ul{padding-left:20px}
+.barrow{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.barrow .tr{height:14px;background:var(--zone);border-radius:3px;overflow:hidden}
+.barrow .fl{height:100%;background:var(--blue)}
 .pdf{position:fixed;right:14px;bottom:14px;z-index:9;background:#14a44d;color:#fff;border:0;border-radius:24px;min-height:46px;padding:0 18px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #pdfnote{position:fixed;right:14px;bottom:66px;z-index:9;font-size:12.5px;background:var(--zone);border:1px solid var(--line);padding:6px 10px;border-radius:6px;max-width:280px}
 #pdfnote:empty{display:none}
@@ -76,28 +99,36 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
 #sheet[hidden]{display:none}
 #sheet .box{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:12px 12px 0 0;padding:12px 14px 20px}
 #sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-#sheet h2{font:700 20px/1.15 "Space Grotesk",sans-serif;margin:0}
+#sheet h2{margin:0}
 #sheet .meta{font-size:13px;color:var(--mut);margin:2px 0 8px}
 #sheet .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
 #sheet .kpi div{background:var(--zone);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--mut)}
 #sheet .kpi b{display:block;font:700 17px Roboto,sans-serif;color:var(--ink)}
 #chart{width:100%;height:230px;display:block}
 #chart text{font:11px Roboto,sans-serif;fill:var(--mut)}
-#sheet table{font-size:13px}
 #sheet td:first-child,#sheet th:first-child{text-align:left}
 #sheet th{position:static;cursor:default}
 .legend{font-size:11.5px;color:var(--mut);margin:2px 0 6px}
 @media(prefers-reduced-motion:no-preference){#sheet .box{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
-@media print{.no-print{display:none!important}body{padding:0;background:#fff;color:#000}header{background:#fff;color:#000;padding:0 0 6px}header .date{border:1px solid #000}.wrap{max-height:none;overflow:visible;border:0}th,#tbl td:first-child,#tbl th:first-child{position:static}table{font-size:9px}td.hit{background:#e6f6ea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{.no-print,nav{display:none!important}body{padding:0;background:#fff;color:#000}header{background:#fff;color:#000;padding:0 0 6px}.wrap{max-height:none;overflow:visible;border:0}th,.st td:first-child,.st th:first-child{position:static}table{font-size:8.5px}td.hit{background:#e6f6ea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header>
-  <h1>BB squeeze &amp; breakout scanner</h1>
-  <p>NSE F&amp;O stocks, Bollinger Band (20, 2), checked candle by candle on 15-min and 1-hour charts</p>
-  <span class="date" id="dlabel">Loading…</span> <span class="date" id="nlabel"></span>
+  <h1>TPS breakout scanner (INDEX, F&amp;O Stocks and Commodity)</h1>
+  <p class="by">Developed by - Suman Kumar</p>
 </header>
+<nav aria-label="Pages">
+  <a href="#home" data-pg="home">Home</a>
+  <a href="#options" data-pg="options">Options</a>
+  <a href="#backtest" data-pg="backtest">Backtest</a>
+  <a href="#how-to-use" data-pg="how-to-use">How to use</a>
+</nav>
 <main>
+<div class="dates"><span class="date" id="dlabel">Loading…</span><span class="date" id="nlabel"></span></div>
+
+<!-- ================= HOME ================= -->
+<section id="pg-home">
   <div class="pick no-print">
     <button type="button" id="dprev" aria-label="Previous day">◀</button>
     <label>Date<select id="dt"></select></label>
@@ -112,6 +143,16 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
   <details class="set no-print" id="setbox" open>
     <summary>Settings and filters <span id="sumtxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
     <div class="grid">
+      <fieldset>
+        <legend>5M</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r5" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l5" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f5" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n5" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+        </div>
+        <p class="hint">5-min data covers the last 21 sessions. At candle N it uses the 5-min candle that ends at the same time.</p>
+      </fieldset>
       <fieldset>
         <legend>15M</legend>
         <div class="row2">
@@ -130,25 +171,28 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
           <label>Flat % below<input type="number" id="f1h" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
           <label>Flat candles<input type="number" id="n1h" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
         </div>
-        <p class="hint">Hourly candles start 9:15. At a time inside an hour, the running hourly candle uses the latest 15-min close, like a live chart.</p>
+        <p class="hint">Hourly candles start 9:15. Inside an hour, the running hourly candle uses the latest 15-min close, like a live chart.</p>
       </fieldset>
       <fieldset>
         <legend>Setup</legend>
         <div class="row2">
           <label>Show<select id="mode">
             <option value="pb">Pre-breakout (N-1) + breakout (N)</option>
+            <option value="s9">S9 candle at N</option>
             <option value="pre">Pre-breakout now (watch list)</option>
             <option value="bo">Breakout only</option>
             <option value="all">All stocks</option>
           </select></label>
-          <label>Breakout side<select id="side">
+          <label>Side<select id="side">
             <option value="both">Both, up and down</option>
-            <option value="up">Up only (close above upper band)</option>
-            <option value="dn">Down only (close below lower band)</option>
+            <option value="up">Up only (bullish)</option>
+            <option value="dn">Down only (bearish)</option>
           </select></label>
         </div>
-        <p class="sub">Pre-breakout needs</p>
+        <p class="sub">Pre-breakout needs (at N-1)</p>
         <div class="must">
+          <label><input type="checkbox" id="p_s5">5M squeeze</label>
+          <label><input type="checkbox" id="p_f5">5M flat</label>
           <label><input type="checkbox" id="p_s15" checked>15M squeeze</label>
           <label><input type="checkbox" id="p_f15" checked>15M flat</label>
           <label><input type="checkbox" id="p_s1h">1H squeeze</label>
@@ -156,6 +200,9 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
         </div>
         <p class="sub">Also needed at candle N</p>
         <div class="must">
+          <label><input type="checkbox" id="m_s9">S9 candle</label>
+          <label><input type="checkbox" id="m_s5">5M squeeze</label>
+          <label><input type="checkbox" id="m_f5">5M flat</label>
           <label><input type="checkbox" id="m_s15">15M squeeze</label>
           <label><input type="checkbox" id="m_f15">15M flat</label>
           <label><input type="checkbox" id="m_s1h">1H squeeze</label>
@@ -173,21 +220,84 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
   </div>
   <div class="sum" id="sum"></div>
 
-  <div class="wrap" id="wrap">
-    <table id="tbl">
+  <div class="wrap">
+    <table id="tbl" class="st">
       <thead><tr id="hdr"></tr></thead>
       <tbody id="body"></tbody>
     </table>
-    <div id="msg">Loading data for 218 stocks…</div>
+    <div id="msg" class="msg">Loading data for NIFTY, BANKNIFTY, SENSEX and 218 stocks…</div>
   </div>
 
   <div class="notes">
-    <p><b>N</b> is the 15-min candle you pick (09:30 = the 09:15 to 09:30 candle). <b>Whole day</b> shows, for each stock, the first candle of the day that meets your setup. Tap a stock to see how every later candle of that day moved.</p>
-    <p><b>Pre-breakout</b> = your ticked conditions at candle N-1 (the candle before N, even if it was the previous day's last candle). <b>Breakout</b> = candle N closes above the upper band (up) or below the lower band (down).</p>
-    <p><b>Squeeze %</b> = how far the band width is below its average over the lookback; squeeze when width &lt; ratio × average. <b>Flat %</b> = the biggest move of the upper, middle or lower band over the last N candles, as % of its level. Both run on the continuous candle series, with no break between days.</p>
-    <p><b>PP-20SMA %</b> = |PP − 15-min 20 SMA at candle N| ÷ PP × 100. <b>R3-PP %</b> = (R3 − PP) ÷ PP × 100. PP = (H + L + C) ÷ 3 and R3 = H + 2 × (PP − L), from the previous session's high, low and close, so they are fixed from the first candle of the day.</p>
-    <p><b>Max fav %</b>, <b>Max adv %</b> and <b>End %</b> measure from the close of breakout candle N to the day's last candle, in the breakout's direction: Max fav uses the best high (or low for a breakdown), Max adv the worst, End the last close. Data from Yahoo Finance 15-min candles; daily high, low and close match NSE bhavcopy. Scan signals only, not a buy or sell call.</p>
+    <p><b>N</b> is the 15-min candle you pick (09:30 = the 09:15 to 09:30 candle). <b>Whole day</b> shows each symbol's first candle of the day that meets your setup. Tap a row to see how every later candle of that day moved. Index rows are shaded yellow and stay on top.</p>
+    <p><b>S9 candle</b> (15-min): the candle's range, wicks included, holds both the 20 SMA and the PP line. Bullish S9 = green candle that closes above VWAP. Bearish S9 = red candle that closes below VWAP. Index spot has no volume, so its S9 is checked without VWAP and shows as S9*.</p>
+    <p><b>Pre-breakout</b> = your ticked conditions at candle N-1. <b>Breakout</b> = candle N closes above the upper band (up) or below the lower band (down). Squeeze and flatness run on the continuous candle series, with no break between days.</p>
+    <p><b>PP-20SMA %</b> = |PP − 15-min 20 SMA at N| ÷ PP × 100. <b>R3-PP %</b> = (R3 − PP) ÷ PP × 100. PP = (H + L + C) ÷ 3 and R3 = H + 2 × (PP − L), from the previous session. <b>VWAP %</b> = close of N vs the day's VWAP, built from 15-min candles.</p>
+    <p><b>Max fav %</b>, <b>Max adv %</b> and <b>End %</b> measure from the close of candle N to the day's last candle, in the signal's direction. Data from Yahoo Finance; scan signals only, not a buy or sell call.</p>
   </div>
+</section>
+
+<!-- ================= OPTIONS ================= -->
+<section id="pg-options" hidden>
+  <h2>Option side for today's signals</h2>
+  <p class="hint">Uses the date, candle and setup chosen on Home. Up signals map to CE, down signals to PE. Strike = nearest round strike to the price (approx, check the option chain for real strikes). Premiums are not available here.</p>
+  <div class="sum" id="opsum"></div>
+  <div class="wrap"><table id="optbl" class="st"><thead><tr>
+    <th>Symbol</th><th>Signal</th><th>Time</th><th>Price</th><th>Side</th><th>ATM strike<small>approx</small></th><th>PP</th><th>Target level<small>R3 for CE, S3 for PE</small></th><th>Level %<small>from price</small></th><th>Stop ref<small>other band</small></th>
+  </tr></thead><tbody id="opbody"></tbody></table><div id="opmsg" class="msg"></div></div>
+  <p class="notes">S3 = L − 2 × (H − PP) from the previous session. Stop ref = the opposite Bollinger band at candle N (lower band for CE, upper band for PE), only as a reference line. Levels only, not a trade call.</p>
+</section>
+
+<!-- ================= BACKTEST ================= -->
+<section id="pg-backtest" hidden>
+  <h2>Backtest</h2>
+  <p class="hint">Runs the Home settings (setup, side, ticks, limits) on every session in the range, taking each symbol's first signal of the day. Entry = close of the signal candle, exit = the day's last close. No brokerage or slippage.</p>
+  <div class="row2 no-print" style="max-width:560px">
+    <label>From<select id="bfrom"></select></label>
+    <label>To<select id="bto"></select></label>
+  </div>
+  <div class="btns no-print"><button type="button" class="main" id="brun">Run backtest</button><span id="bprog" class="hint" style="align-self:center"></span></div>
+  <div id="bout"></div>
+</section>
+
+<!-- ================= HOW TO USE ================= -->
+<section id="pg-how-to-use" hidden>
+  <div class="prose">
+    <h2>How to use</h2>
+    <h3>1. Date aur candle chuniye</h3>
+    <p>Home par sabse upar date chuniye. Uske neeche 15-min candle ka time chuniye: 09:30 matlab 09:15 se 09:30 wali candle. "Whole day" par har stock ki us din ki pehli signal wali candle dikhti hai. ◀ ▶ se ek din ya ek candle aage peechhe jaiye.</p>
+    <h3>2. Setup chuniye</h3>
+    <ul>
+      <li><b>Pre-breakout (N-1) + breakout (N):</b> N-1 candle par aapki tick ki hui shartein (default 15M squeeze + 15M flat), aur N candle ka close band ke bahar.</li>
+      <li><b>S9 candle at N:</b> candle ki range (wick samet) me 20 SMA aur PP dono, green candle VWAP ke upar close (bullish) ya red candle VWAP ke neeche close (bearish).</li>
+      <li><b>Pre-breakout now:</b> abhi wali candle par setup bana hai, breakout ka intezaar (watch list).</li>
+      <li><b>Breakout only</b> aur <b>All stocks</b> bhi hain.</li>
+      <li><b>Side:</b> dono, sirf upar (bullish) ya sirf neeche (bearish).</li>
+      <li><b>Also needed at candle N:</b> S9, 5M/15M/1H squeeze ya flat, ya PP near 20 SMA, jo bhi zaroori ho tick kijiye.</li>
+    </ul>
+    <h3>3. Settings</h3>
+    <p>5M, 15M aur 1H ke liye alag squeeze ratio, lookback, flat % aur flat candles. Ratio 0.7 matlab band width apne average ka 70% se kam ho to squeeze. Flat % matlab teeno bands pichhli itni candles me kitna hile.</p>
+    <h3>4. Table padhiye</h3>
+    <ul>
+      <li>Kisi bhi column ke naam par tap: badhte kram, dobara tap: ghatte kram.</li>
+      <li>Hare cell aapki setting pass karte hain. Labels me BO ↑ / BO ↓, PRE, S9 (hara bullish, laal bearish), INDEX aadi.</li>
+      <li>Kisi row par tap karke us din ka chart aur har agli candle ka nateeja dekhiye.</li>
+      <li>NIFTY, BANKNIFTY, SENSEX peeli row me sabse upar aate hain.</li>
+    </ul>
+    <h3>5. Options aur Backtest</h3>
+    <p><b>Options</b> page Home ke signals ko CE/PE side, approx ATM strike aur PP, R3/S3 levels ke saath dikhata hai. <b>Backtest</b> page Home ki setting ko kai dinon par chala kar win %, average move aur samay ke hisaab se nateeja deta hai.</p>
+    <h3>6. Data kab naya hota hai</h3>
+    <p>Data Yahoo Finance se aata hai. Har trading din shaam 4:15 PM ke baad poora din judta hai. GitHub wale page par market time me har 15 min nayi band candles aati hain. "Live … till HH:MM" ka matlab hai us time tak ki candles poori ho chuki hain.</p>
+    <h3>7. Dhyan rakhein</h3>
+    <ul>
+      <li>Index ke current month future ka data Yahoo par nahi milta, isliye abhi sirf spot index hain.</li>
+      <li>Index spot par volume nahi hota, isliye unka VWAP nahi banta aur S9 bina VWAP ke S9* dikhta hai.</li>
+      <li>VWAP 15-min candles se banta hai, isliye Kite ke VWAP se thoda alag ho sakta hai.</li>
+      <li>Green "Save as PDF" button Home ki table ki PDF banata hai.</li>
+      <li>Ye sirf scan ke signals hain, buy ya sell ki salah nahi.</li>
+    </ul>
+  </div>
+</section>
 </main>
 
 <div id="sheet" class="no-print" hidden>
@@ -195,7 +305,7 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
     <div class="top"><div><h2 id="shTitle"></h2><div class="meta" id="shMeta"></div></div><button type="button" id="shClose">Close</button></div>
     <div class="kpi" id="shKpi"></div>
     <svg id="chart" role="img" aria-label="15-min candles of the day with Bollinger Bands"></svg>
-    <div class="legend">Grey lines: Bollinger upper, middle (20 SMA), lower. Dashed: PP. Blue band: candle N.</div>
+    <div class="legend">Grey: Bollinger upper, middle (20 SMA), lower. Dashed: PP. Orange: VWAP. Blue band: candle N.</div>
     <table><thead><tr><th>Candle</th><th>Close</th><th>Move %</th><th>Best %</th><th>Worst %</th></tr></thead><tbody id="shRows"></tbody></table>
   </div>
 </div>
@@ -206,18 +316,22 @@ td.lab{text-align:left;font-family:Inter,sans-serif}
 <script>
 {
 const $=i=>document.getElementById(i);
-const DEF={r15:0.7,l15:20,f15:0.2,n15:8,pps:0.2,r1h:0.7,l1h:20,f1h:0.2,n1h:8};
+const DEF={r5:0.7,l5:20,f5:0.2,n5:8,r15:0.7,l15:20,f15:0.2,n15:8,pps:0.2,r1h:0.7,l1h:20,f1h:0.2,n1h:8};
 const SEL={mode:"pb",side:"both"};
-const PRE=[["p_s15","S15"],["p_f15","F15"],["p_s1h","S1H"],["p_f1h","F1H"]];
-const MUST=[["m_s15","S15"],["m_f15","F15"],["m_s1h","S1H"],["m_f1h","F1H"],["m_pps","PPS"]];
-const PREDEF={p_s15:true,p_f15:true,p_s1h:false,p_f1h:false};
+const PRE=[["p_s5","S5"],["p_f5","F5"],["p_s15","S15"],["p_f15","F15"],["p_s1h","S1H"],["p_f1h","F1H"]];
+const MUST=[["m_s9","S9"],["m_s5","S5"],["m_f5","F5"],["m_s15","S15"],["m_f15","F15"],["m_s1h","S1H"],["m_f1h","F1H"],["m_pps","PPS"]];
+const PREDEF={p_s5:false,p_f5:false,p_s15:true,p_f15:true,p_s1h:false,p_f1h:false};
 const SLOT=Array.from({length:25},(_,k)=>{const m=570+15*k;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
 const COLS=[
   {k:"s",t:"Symbol",txt:1},
   {k:"t",t:"Time",sub:"candle N",time:1},
   {k:"c",t:"Price",sub:"close N",d:2},
+  {k:"vw",t:"VWAP %",sub:"close vs VWAP",d:2,sign:1},
   {k:"pps",t:"PP-20SMA %",sub:"at N",d:3,hit:"PPS"},
   {k:"r3",t:"R3-PP %",sub:"today",d:2},
+  {k:"sq5",t:"5M",sub:"Sq %",d:1,hit:"S5"},
+  {k:"bw5",t:"5M",sub:"BBW %",d:2},
+  {k:"fl5",t:"5M",sub:"Flat %",d:3,hit:"F5"},
   {k:"sq15",t:"15M",sub:"Sq %",d:1,hit:"S15"},
   {k:"bw15",t:"15M",sub:"BBW %",d:2},
   {k:"fl15",t:"15M",sub:"Flat %",d:3,hit:"F15"},
@@ -229,11 +343,12 @@ const COLS=[
   {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
   {k:"nl",t:"Labels",lab:1}
 ];
-let DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="t",sortDir=1;
+let DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="t",sortDir=1,D5=null,D5IDX={};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
 const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
-function params(){return {r15:num("r15"),l15:ci("l15",5,50),f15:num("f15"),n15:ci("n15",2,30),pps:num("pps"),r1h:num("r1h"),l1h:ci("l1h",5,50),f1h:num("f1h"),n1h:ci("n1h",2,30)}}
+function params(){return {r5:num("r5"),l5:ci("l5",5,50),f5:num("f5"),n5:ci("n5",2,30),r15:num("r15"),l15:ci("l15",5,50),f15:num("f15"),n15:ci("n15",2,30),pps:num("pps"),r1h:num("r1h"),l1h:ci("l1h",5,50),f1h:num("f1h"),n1h:ci("n1h",2,30)}}
+function fmt(v,d){return isFinite(v)?v.toFixed(d):"—"}
 
 // ---------- data preparation ----------
 function bandsFull(C){
@@ -247,18 +362,21 @@ function bandsFull(C){
 }
 function prep(x){
   const slot=new Array(ND*25).fill(null);let p=null,j=0;
-  x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=[p,x.x[2*j],x.x[2*j+1]];j++});
-  const C=[],H=[],L=[],O=[],pos=new Int32Array(ND*25).fill(-1),first=new Int32Array(ND).fill(-1),last=new Int32Array(ND).fill(-1),bslot=[];
-  const HC=[],hcnt=new Int32Array(ND*7);
+  x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=[p,j];j++});
+  const C=[],H=[],L=[],O=[],V=[],VW=[],pos=new Int32Array(ND*25).fill(-1),first=new Int32Array(ND).fill(-1),last=new Int32Array(ND).fill(-1),bslot=[];
+  const HC=[],hcnt=new Int32Array(ND*7),vs=x.vs||0;
   for(let di=0;di<ND;di++){
-    let cur=-1;
+    let cur=-1,pv=0,v=0;
     for(let k=0;k<25;k++){
       const b=slot[di*25+k];
       if(b){
-        const c=b[0]/100,isFirst=first[di]<0;
-        const o=isFirst&&x.f&&x.f[di]!=null?x.f[di]/100:(C.length?C[C.length-1]:c);
-        C.push(c);H.push(c+b[1]/100);L.push(c-b[2]/100);O.push(o);bslot.push(di*25+k);
-        cur=C.length-1;if(isFirst)first[di]=cur;last[di]=cur;
+        const [cc,jj]=b,c=cc/100,xo=x.x[3*jj]/100;
+        const prevC=C.length?C[C.length-1]:null;
+        C.push(c);O.push(prevC===null?c+xo:prevC+xo);H.push(c+x.x[3*jj+1]/100);L.push(c-x.x[3*jj+2]/100);
+        const vol=vs&&x.vol?x.vol[jj]*vs:0;V.push(vol);
+        if(first[di]<0){first[di]=C.length-1;pv=0;v=0}
+        const tp=(H[H.length-1]+L[L.length-1]+c)/3;pv+=tp*vol;v+=vol;VW.push(v>0?pv/v:NaN);
+        bslot.push(di*25+k);cur=C.length-1;last[di]=cur;
       }
       pos[di*25+k]=cur;
     }
@@ -268,19 +386,30 @@ function prep(x){
       if(lc!==null)HC.push(lc);
     }
   }
-  return {s:x.n,d:x.d.map(r=>r&&r.map(v=>v/100)),C,H,L,O,pos,first,last,bslot,HC,hcnt,b:bandsFull(C)};
+  return {s:x.n,idx:x.k==="idx",d:x.d.map(r=>r&&r.map(v=>v/100)),C,H,L,O,V,VW,pos,first,last,bslot,HC,hcnt,b:bandsFull(C),c5:null};
+}
+function prep5(j){
+  D5=j.dates;D5IDX={};D5.forEach((d,i)=>D5IDX[d]=i);
+  const nd=D5.length,by={};
+  for(const x of j.s){
+    const C=[],pos=new Int32Array(nd*75).fill(-1);let p=null,cur=-1;
+    const slot=new Array(nd*75).fill(null);
+    x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=p/100});
+    for(let k=0;k<nd*75;k++){if(k%75===0)cur=-1;if(slot[k]!==null){C.push(slot[k]);cur=C.length-1}pos[k]=cur}
+    by[x.n]={C,pos,b:bandsFull(C)};
+  }
+  for(const S of STK)S.c5=by[S.s]||null;
 }
 
-// ---------- indicators at a candle ----------
-function st15(S,i,L,N){
+// ---------- indicators ----------
+function stArr(b,i,L,N){
   if(i<19+Math.max(L,N)-1)return null;
-  const b=S.b;let avg=0;for(let j=i-L+1;j<=i;j++)avg+=b.bw[j];avg/=L;
+  let avg=0;for(let j=i-L+1;j<=i;j++)avg+=b.bw[j];avg/=L;
   let fl=0;
   for(const a of [b.up,b.mid,b.lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=i-N+1;j<=i;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
   return {sq:(1-b.bw[i]/avg)*100,bw:b.bw[i]*100,fl};
 }
 function stH(S,di,k,L,N){
-  // hourly series: completed hourly candles before the running one, plus the running candle at the latest close
   if(k<0){di--;k=24}
   if(di<0)return null;
   const i=S.pos[di*25+k];if(i<0)return null;
@@ -293,36 +422,56 @@ function stH(S,di,k,L,N){
   let fl=0;for(const a of [up,mid,lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=n-N;j<n;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
   return {sq:(1-bw[n-1]/avg)*100,bw:bw[n-1]*100,fl};
 }
-function flags(a,h,P){return {S15:!!a&&a.sq>(1-P.r15)*100,F15:!!a&&a.fl<P.f15,S1H:!!h&&h.sq>(1-P.r1h)*100,F1H:!!h&&h.fl<P.f1h}}
+function st5(S,di,k,L,N){
+  // 5-min candle ending at the same time as 15-min candle k of day di
+  if(!S.c5||!D5)return null;
+  const d5=D5IDX[DATES[di]];if(d5===undefined)return null;
+  const i=S.c5.pos[d5*75+3*k+2];if(i<0)return null;
+  return stArr(S.c5.b,i,L,N);
+}
+function flags(a5,a,h,P){return {S5:!!a5&&a5.sq>(1-P.r5)*100,F5:!!a5&&a5.fl<P.f5,S15:!!a&&a.sq>(1-P.r15)*100,F15:!!a&&a.fl<P.f15,S1H:!!h&&h.sq>(1-P.r1h)*100,F1H:!!h&&h.fl<P.f1h}}
+const needs5=t=>t[1]==="S5"||t[1]==="F5",needs15=t=>t[1]==="S15"||t[1]==="F15",needsH=t=>t[1]==="S1H"||t[1]==="F1H";
 
-// evaluate stock S at date di, slot k. Returns null when there is not enough data.
 function evalAt(S,di,k,P,want){
-  const i=S.pos[di*25+k];if(i<1)return null;
-  const a=st15(S,i,P.l15,P.n15);if(!a)return null;
-  const h=stH(S,di,k,P.l1h,P.n1h);
-  const f=flags(a,h,P);
-  const b=S.b,dir=S.C[i]>b.up[i]?1:S.C[i]<b.lo[i]?-1:0;
-  // pre-breakout conditions at candle N-1 (previous candle in the continuous series)
+  const i=S.pos[di*25+k];if(i<1||S.bslot[i]<di*25)return null;
+  const a=stArr(S.b,i,P.l15,P.n15);if(!a)return null;
+  const kk=S.bslot[i]%25;
+  const h=stH(S,di,kk,P.l1h,P.n1h),a5=st5(S,di,kk,P.l5,P.n5);
+  const f=flags(a5,a,h,P);
+  const b=S.b,c=S.C[i],dir=c>b.up[i]?1:c<b.lo[i]?-1:0;
   let pre=true;
   if(want.pre.length){
     const ps=S.bslot[i-1],pdi=Math.floor(ps/25),pk=ps%25;
-    const ap=want.pre.some(t=>t[1]==="S15"||t[1]==="F15")?st15(S,i-1,P.l15,P.n15):null;
-    const hp=want.pre.some(t=>t[1]==="S1H"||t[1]==="F1H")?stH(S,pdi,pk,P.l1h,P.n1h):null;
-    const fp=flags(ap,hp,P);pre=want.pre.every(t=>fp[t[1]]);
+    const fp=flags(want.pre.some(needs5)?st5(S,pdi,pk,P.l5,P.n5):null,want.pre.some(needs15)?stArr(S.b,i-1,P.l15,P.n15):null,want.pre.some(needsH)?stH(S,pdi,pk,P.l1h,P.n1h):null,P);
+    pre=want.pre.every(t=>fp[t[1]]);
   }
   const prev=di>0?S.d[di-1]:null;
-  let pps=NaN,r3=NaN;
-  if(prev){const [H,Lo,C]=prev,pp=(H+Lo+C)/3;pps=Math.abs(pp-b.mid[i])/pp*100;r3=(H+2*(pp-Lo)-pp)/pp*100}
+  let pps=NaN,r3=NaN,pp=NaN;
+  if(prev){const [H,Lo,C]=prev;pp=(H+Lo+C)/3;pps=Math.abs(pp-b.mid[i])/pp*100;r3=(H+2*(pp-Lo)-pp)/pp*100}
   f.PPS=pps<=P.pps;
-  return {S,di,i,k:S.bslot[i]%25,f,dir,pre,a,h,pps,r3};
+  // S9: candle range holds 20 SMA and PP; green above VWAP = bull, red below VWAP = bear (index spot: no VWAP check)
+  const vw=S.VW[i],hasVW=isFinite(vw);
+  let s9=0;
+  if(isFinite(pp)&&S.L[i]<=b.mid[i]&&b.mid[i]<=S.H[i]&&S.L[i]<=pp&&pp<=S.H[i]){
+    if(c>S.O[i]&&(!hasVW||c>vw))s9=1;else if(c<S.O[i]&&(!hasVW||c<vw))s9=-1;
+  }
+  f.S9=s9!==0;
+  return {S,di,i,k:kk,f,dir,pre,a,a5,h,pps,r3,pp,s9,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
+function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
 function passes(e,mode,side,must,want){
-  const sideOk=side==="both"?e.dir!==0:side==="up"?e.dir===1:e.dir===-1;
-  if(mode==="pb"&&!(e.pre&&sideOk))return false;
-  if(mode==="bo"&&!sideOk)return false;
+  if(mode==="pb"&&!(e.pre&&sideOk(e.dir,side)))return false;
+  if(mode==="bo"&&!sideOk(e.dir,side))return false;
+  if(mode==="s9"&&!sideOk(e.s9,side))return false;
   if(mode==="pre"&&!(want.pre.length?want.pre.every(t=>e.f[t[1]]):true))return false;
-  return must.every(t=>e.f[t[1]]);
+  for(const t of must){
+    if(t[1]==="S9"){if(!sideOk(e.s9,side))return false}
+    else if(!e.f[t[1]])return false;
+  }
+  return true;
 }
+// direction used for results: breakout direction, else S9 direction
+const sigDir=(e,mode)=>mode==="s9"?(e.s9||e.dir):(e.dir||e.s9);
 function result(S,i,dir,di){
   const lastI=S.last[di];if(i>=lastI||!dir)return null;
   const c0=S.C[i];let mfe=-Infinity,mae=Infinity;
@@ -332,50 +481,54 @@ function result(S,i,dir,di){
   }
   return {mfe,mae,end:(S.C[lastI]-c0)/c0*100*dir};
 }
-
-// ---------- main compute ----------
-function compute(){
-  if(!STK.length||DI<0)return;
-  const P=params(),mode=$("mode").value,side=$("side").value,tv=$("tm").value;
-  const want={pre:PRE.filter(t=>$(t[0]).checked)};
-  const must=MUST.filter(t=>$(t[0]).checked);
-  const lastK=maxSlot();
-  rows=[];
+function cfg(){return {P:params(),mode:$("mode").value,side:$("side").value,want:{pre:PRE.filter(t=>$(t[0]).checked)},must:MUST.filter(t=>$(t[0]).checked)}}
+// scan one day; tv = "all" or slot number
+function scanDay(di,tv,C){
+  const out=[],lastK=PART&&DATES[di]===PART.date?PART.k:24;
   for(const S of STK){
     let e=null;
-    const tryK=k=>{const x=evalAt(S,DI,k,P,want);return x&&x.di===DI&&S.bslot[x.i]>=DI*25&&passes(x,mode,side,must,want)?x:null};
+    const tryK=k=>{const x=evalAt(S,di,k,C.P,C.want);return x&&passes(x,C.mode,C.side,C.must,C.want)?x:null};
     if(tv==="all"){
-      if(mode==="all")e=tryK(lastK);
+      if(C.mode==="all")e=tryK(lastK);
       else for(let k=0;k<=lastK&&!e;k++){e=tryK(k);if(e&&e.k!==k)e=null}
     }else e=tryK(Math.min(+tv,lastK));
     if(!e)continue;
-    const r={S,e,s:S.s,t:e.k,c:S.C[e.i],pps:e.pps,r3:e.r3,sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,
-      sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN};
-    const res=result(S,e.i,e.dir,DI);
-    r.mfe=res?res.mfe:NaN;r.mae=res?res.mae:NaN;r.end=res?res.end:NaN;
-    r.tags=[];
+    const dir=sigDir(e,C.mode),res=result(S,e.i,dir,di);
+    const r={S,e,dir,s:S.s,t:e.k,c:S.C[e.i],vw:e.vw,pps:e.pps,r3:e.r3,
+      sq5:e.a5?e.a5.sq:NaN,bw5:e.a5?e.a5.bw:NaN,fl5:e.a5?e.a5.fl:NaN,
+      sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,
+      mfe:res?res.mfe:NaN,mae:res?res.mae:NaN,end:res?res.end:NaN,tags:[]};
+    if(S.idx)r.tags.push(["INDEX","idx"]);
+    if(e.s9===1)r.tags.push([e.s9nv?"S9*":"S9","s9u"]);if(e.s9===-1)r.tags.push([e.s9nv?"S9*":"S9","s9d"]);
     if(e.dir===1)r.tags.push(["BO ↑",""]);if(e.dir===-1)r.tags.push(["BO ↓","dn"]);
-    if(e.pre&&want.pre.length)r.tags.push(["PRE","pre"]);
-    for(const t of ["S15","F15","S1H","F1H"])if(e.f[t])r.tags.push([t,""]);
+    if(e.pre&&C.want.pre.length)r.tags.push(["PRE","pre"]);
+    for(const t of ["S5","F5","S15","F15","S1H","F1H"])if(e.f[t])r.tags.push([t,""]);
     if(e.f.PPS)r.tags.push(["PP~SMA",""]);
     r.nl=r.tags.length;
-    rows.push(r);
+    out.push(r);
   }
+  return out;
+}
+
+// ---------- home ----------
+function compute(){
+  if(!STK.length||DI<0)return;
+  rows=scanDay(DI,$("tm").value,cfg());
   render();
 }
-function fmt(v,d){return isFinite(v)?v.toFixed(d):"—"}
 function render(){
   const q=$("q").value.trim().toUpperCase();
   view=rows.filter(r=>!q||r.s.includes(q));
   const col=COLS.find(c=>c.k===sortK)||COLS[1];
   view.sort((a,b)=>{
+    if(a.S.idx!==b.S.idx)return a.S.idx?-1:1;
     if(col.txt)return sortDir*a.s.localeCompare(b.s);
     const x=a[sortK],y=b[sortK],fx=isFinite(x),fy=isFinite(y);
     if(!fx||!fy)return fx===fy?a.s.localeCompare(b.s):fx?-1:1;
     return sortDir*(x-y)||a.s.localeCompare(b.s);
   });
   $("hdr").innerHTML=COLS.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
-  $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0">`+COLS.map(c=>{
+  $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+COLS.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
     if(c.time)return `<td>${SLOT[r.t]}</td>`;
     if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
@@ -384,29 +537,90 @@ function render(){
     return `<td class="${cls}">${fmt(v,c.d)}</td>`;
   }).join("")+"</tr>").join("");
   $("cnt").textContent=view.length;$("tot").textContent=STK.length;
-  $("msg").textContent=view.length?"":"No stock meets this setup at this candle. Try Whole day, the other side, or looser limits.";
+  $("msg").textContent=view.length?"":"No symbol meets this setup at this candle. Try Whole day, the other side, or looser limits.";
   $("msg").style.display=view.length?"none":"block";
   summary();
   $("sumtxt").textContent=($("mode").selectedOptions[0]?.textContent||"")+" · "+($("side").selectedOptions[0]?.textContent||"");
   save();
+  renderOptions();
 }
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
 function summary(){
-  const br=view.filter(r=>r.e.dir!==0);
+  const br=view.filter(r=>r.dir!==0);
   if(!br.length){$("sum").innerHTML="";return}
-  const up=br.filter(r=>r.e.dir>0).length,dn=br.length-up,res=br.filter(r=>isFinite(r.end));
-  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+  const up=br.filter(r=>r.dir>0).length,dn=br.length-up,res=br.filter(r=>isFinite(r.end));
   const win=res.filter(r=>r.end>0).length;
-  $("sum").innerHTML=`<span>Breakouts <b>${up}</b> up · <b>${dn}</b> down</span>`+
+  $("sum").innerHTML=`<span>Signals <b>${up}</b> up · <b>${dn}</b> down</span>`+
     (res.length?`<span>End in favour <b>${Math.round(win/res.length*100)}%</b> of ${res.length}</span><span>Avg end <b>${fmt(avg(res.map(r=>r.end)),2)}%</b></span><span>Avg max fav <b>${fmt(avg(res.map(r=>r.mfe)),2)}%</b></span><span>Avg max adv <b>${fmt(avg(res.map(r=>r.mae)),2)}%</b></span>`:"");
 }
+
+// ---------- options page ----------
+function strikeStep(s,p){
+  if(s==="NIFTY")return 50;if(s==="BANKNIFTY"||s==="SENSEX")return 100;
+  return p<100?1:p<250?2.5:p<500?5:p<1000?10:p<2500?20:p<5000?50:p<10000?100:250;
+}
+function renderOptions(){
+  const list=view.filter(r=>r.dir!==0);
+  $("opsum").innerHTML=list.length?`<span>CE side <b>${list.filter(r=>r.dir>0).length}</b></span><span>PE side <b>${list.filter(r=>r.dir<0).length}</b></span><span>${esc($("dlabel").textContent)} · ${$("tm").value==="all"?"whole day":"candle "+SLOT[+$("tm").value]}</span>`:"";
+  $("opbody").innerHTML=list.map(r=>{
+    const S=r.S,e=r.e,prev=S.d[e.di-1];
+    let tgt=NaN;if(prev){const [H,L]=prev;tgt=r.dir>0?H+2*(e.pp-L):L-2*(H-e.pp)}
+    const step=strikeStep(S.s,r.c),atm=Math.round(r.c/step)*step,stop=r.dir>0?S.b.lo[e.i]:S.b.up[e.i];
+    const sig=e.s9&&($("mode").value==="s9"||!e.dir)?(e.s9>0?"S9 bull":"S9 bear"):(e.dir>0?"BO ↑":"BO ↓");
+    return `<tr${S.idx?' class="idx"':""}><td>${esc(S.s)}</td><td class="txt">${sig}</td><td>${SLOT[r.t]}</td><td>${fmt(r.c,2)}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"CE":"PE"}</td><td>${step<1?atm.toFixed(1):fmt(atm,step%1?1:0)}</td><td>${fmt(e.pp,2)}</td><td>${fmt(tgt,2)}</td><td>${fmt((tgt-r.c)/r.c*100*r.dir,2)}</td><td>${fmt(stop,2)}</td></tr>`;
+  }).join("");
+  $("opmsg").textContent=list.length?"":"No up or down signal in the Home view right now.";
+}
+
+// ---------- backtest page ----------
+let bRunning=false;
+async function runBacktest(){
+  if(bRunning||!STK.length)return;bRunning=true;$("brun").disabled=true;
+  const a=+$("bfrom").value,b=+$("bto").value,from=Math.min(a,b),to=Math.max(a,b),C=cfg(),all=[],days=[];
+  for(let di=from;di<=to;di++){
+    $("bprog").textContent=`Scanning ${DATES[di]} (${di-from+1} of ${to-from+1})…`;
+    await new Promise(ok=>setTimeout(ok,0));
+    const rs=scanDay(di,"all",C).filter(r=>r.dir!==0);
+    for(const r of rs)all.push({di,s:r.s,idx:r.S.idx,t:r.t,dir:r.dir,end:r.end,mfe:r.mfe,mae:r.mae,c:r.c});
+    const res=rs.filter(r=>isFinite(r.end));
+    days.push({di,n:rs.length,up:rs.filter(r=>r.dir>0).length,dn:rs.filter(r=>r.dir<0).length,win:res.length?res.filter(r=>r.end>0).length/res.length*100:NaN,end:avg(res.map(r=>r.end))});
+  }
+  $("bprog").textContent="";bRunning=false;$("brun").disabled=false;
+  const res=all.filter(r=>isFinite(r.end)),win=res.filter(r=>r.end>0).length;
+  const sideStats=d=>{const x=res.filter(r=>r.dir===d);return x.length?`${x.length} · win ${Math.round(x.filter(r=>r.end>0).length/x.length*100)}% · avg ${fmt(avg(x.map(r=>r.end)),2)}%`:"none"};
+  const bySlot=Array.from({length:25},(_,k)=>{const x=res.filter(r=>r.t===k);return {k,n:x.length,win:x.length?x.filter(r=>r.end>0).length/x.length*100:0,end:avg(x.map(r=>r.end))}}).filter(x=>x.n);
+  const maxN=Math.max(1,...bySlot.map(x=>x.n));
+  const setLine=esc(settingsLine());
+  $("bout").innerHTML=`
+  <p class="hint">${esc(DATES[from])} to ${esc(DATES[to])} · ${setLine}</p>
+  <div class="kp">
+    <div>Signals<b>${all.length}</b>${all.filter(r=>r.dir>0).length} up · ${all.filter(r=>r.dir<0).length} down</div>
+    <div>End in favour<b>${res.length?Math.round(win/res.length*100):0}%</b>of ${res.length} with later candles</div>
+    <div>Avg end<b>${fmt(avg(res.map(r=>r.end)),2)}%</b>signal close to day close</div>
+    <div>Avg max fav<b>${fmt(avg(res.map(r=>r.mfe)),2)}%</b>best move after signal</div>
+    <div>Avg max adv<b>${fmt(avg(res.map(r=>r.mae)),2)}%</b>worst move after signal</div>
+  </div>
+  <p class="hint">Up: ${sideStats(1)}. Down: ${sideStats(-1)}.</p>
+  <h3>By signal time</h3>
+  ${bySlot.map(x=>`<div class="barrow"><span>${SLOT[x.k]}</span><div class="tr"><div class="fl" style="width:${x.n/maxN*100}%"></div></div><span>${x.n} · win ${Math.round(x.win)}%</span></div>`).join("")||'<p class="hint">No signals.</p>'}
+  <h3>By day</h3>
+  <div class="wrap" style="max-height:360px"><table class="st"><thead><tr><th>Date</th><th>Signals</th><th>Up</th><th>Down</th><th>Win %</th><th>Avg end %</th></tr></thead><tbody>
+  ${days.slice().reverse().map(d=>`<tr><td>${esc(DATES[d.di])}</td><td>${d.n}</td><td>${d.up}</td><td>${d.dn}</td><td>${fmt(d.win,0)}</td><td class="${d.end>0?"pos":d.end<0?"neg":""}">${fmt(d.end,2)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <h3>All signals${all.length>400?" (latest 400)":""}</h3>
+  <div class="wrap" style="max-height:420px"><table class="st"><thead><tr><th>Symbol</th><th>Date</th><th>Time</th><th>Side</th><th>Price</th><th>End %</th><th>Max fav %</th><th>Max adv %</th></tr></thead><tbody>
+  ${all.slice().reverse().slice(0,400).map(r=>`<tr${r.idx?' class="idx"':""}><td>${esc(r.s)}</td><td>${esc(DATES[r.di])}</td><td>${SLOT[r.t]}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"Up":"Down"}</td><td>${fmt(r.c,2)}</td><td class="${r.end>0?"pos":r.end<0?"neg":""}">${fmt(r.end,2)}</td><td>${fmt(r.mfe,2)}</td><td>${fmt(r.mae,2)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+$("brun").addEventListener("click",runBacktest);
 
 // ---------- detail sheet ----------
 let shown=null;
 function openSheet(r){
   if(!r)return;
-  shown=r;const S=r.S,e=r.e,di=DI,dir=e.dir;
-  $("shTitle").textContent=S.s+(dir>0?"  ↑ breakout":dir<0?"  ↓ breakdown":"");
-  $("shMeta").textContent=`${dayText(di)} · candle N ${SLOT[e.k]} · close ${fmt(S.C[e.i],2)}`+(dir?"":" · no breakout, moves shown from this close");
+  shown=r;const S=r.S,e=r.e,di=e.di,dir=r.dir;
+  $("shTitle").textContent=S.s+(e.s9?(e.s9>0?"  S9 bullish":"  S9 bearish"):"")+(e.dir>0?"  ↑ breakout":e.dir<0?"  ↓ breakdown":"");
+  $("shMeta").textContent=`${dayText(di)} · candle N ${SLOT[e.k]} · close ${fmt(S.C[e.i],2)}`+(isFinite(e.vw)?` · VWAP ${fmt(e.vw,2)}%`:"")+(dir?"":" · no signal, moves shown from this close");
   const res=result(S,e.i,dir,di);
   $("shKpi").innerHTML=res?`<div>Max fav<b>${fmt(res.mfe,2)}%</b></div><div>Max adv<b>${fmt(res.mae,2)}%</b></div><div>End<b>${fmt(res.end,2)}%</b></div>`:
     `<div>15M squeeze<b>${fmt(e.a.sq,1)}%</b></div><div>15M flat<b>${fmt(e.a.fl,3)}%</b></div><div>PP-SMA<b>${fmt(e.pps,3)}%</b></div>`;
@@ -423,10 +637,10 @@ function openSheet(r){
 function closeSheet(){$("sheet").hidden=true;shown=null}
 function drawChart(){
   if(!shown)return;
-  const svg=$("chart"),W=svg.clientWidth||600,Hh=230,S=shown.S,e=shown.e,di=DI;
+  const svg=$("chart"),W=svg.clientWidth||600,Hh=230,S=shown.S,e=shown.e,di=e.di;
   const f=S.first[di],l=S.last[di],from=Math.max(19,f-6),idx=[];for(let j=from;j<=l;j++)idx.push(j);
   if(!idx.length)return;
-  const prev=di>0?S.d[di-1]:null,pp=prev?(prev[0]+prev[1]+prev[2])/3:NaN;
+  const pp=e.pp;
   let mn=Infinity,mx=-Infinity;
   for(const j of idx){mn=Math.min(mn,S.L[j],S.b.lo[j]);mx=Math.max(mx,S.H[j],S.b.up[j])}
   if(isFinite(pp)){mn=Math.min(mn,pp);mx=Math.max(mx,pp)}
@@ -435,6 +649,8 @@ function drawChart(){
   let s=`<rect x="${x(idx.indexOf(e.i))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#1240e0" opacity=".16"/>`;
   if(f>from)s+=`<line x1="${padL+cw*(f-from)}" x2="${padL+cw*(f-from)}" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" opacity=".25"/>`;
   for(const key of ["up","mid","lo"]){const pts=idx.map((j,p)=>`${x(p).toFixed(1)},${y(S.b[key][j]).toFixed(1)}`).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="#8a93a8" stroke-width="${key==="mid"?1.6:1}"/>`}
+  const vpts=idx.map((j,p)=>j>=f&&isFinite(S.VW[j])?`${x(p).toFixed(1)},${y(S.VW[j]).toFixed(1)}`:null).filter(Boolean).join(" ");
+  if(vpts)s+=`<polyline points="${vpts}" fill="none" stroke="#e07b00" stroke-width="1.4"/>`;
   if(isFinite(pp))s+=`<line x1="${padL}" x2="${W-padR}" y1="${y(pp)}" y2="${y(pp)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".7"/><text x="${W-padR+4}" y="${y(pp)+4}">PP ${pp.toFixed(1)}</text>`;
   idx.forEach((j,p)=>{
     const o=S.O[j],c=S.C[j],col=c>=o?"#1a9e4b":"#d33a2f",bw=Math.max(1,cw*.62);
@@ -445,6 +661,16 @@ function drawChart(){
   svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);svg.style.color=getComputedStyle(document.body).color;svg.innerHTML=s;
 }
 const chartRO=new ResizeObserver(()=>{if(shown)drawChart()});chartRO.observe($("chart"));
+
+// ---------- pages ----------
+const PAGES=["home","options","backtest","how-to-use"];
+function showPage(){
+  const h=location.hash.replace("#",""),pg=PAGES.includes(h)?h:"home";
+  for(const p of PAGES)$("pg-"+p).hidden=p!==pg;
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.pg===pg)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $("pdfbtn").hidden=pg!=="home";
+}
+addEventListener("hashchange",showPage);showPage();
 
 // ---------- date / time ----------
 function dayText(di){const dt=new Date(DATES[di]+"T12:00:00");return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
@@ -459,7 +685,7 @@ function setDay(i){
   const live=PART&&DATES[DI]===PART.date;
   $("dlabel").textContent=live?`Live: ${dayText(DI)}, till ${SLOT[PART.k]}`:`Data: ${dayText(DI)}`;
   $("dlabel").classList.toggle("live",!!live);
-  $("nlabel").textContent=`PP & R3 from ${dayText(DI-1)} H/L/C`;
+  $("nlabel").textContent=`PP & R3 from ${dayText(DI-1)}`;
   $("dprev").disabled=DI<=START;$("dnext").disabled=DI>=ND-1;
   fillTimes();setTime();
 }
@@ -492,46 +718,52 @@ $("reset").addEventListener("click",()=>{
   for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;
   sortK="t";sortDir=1;compute();
 });
-
 function settingsLine(){
   const pre=PRE.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+")||"none";
   const must=MUST.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+");
-  return `15M: ratio ${num("r15")}, lookback ${ci("l15",5,50)}, flat < ${num("f15")}% over ${ci("n15",2,30)}, PP-SMA <= ${num("pps")}%  |  1H: ratio ${num("r1h")}, lookback ${ci("l1h",5,50)}, flat < ${num("f1h")}% over ${ci("n1h",2,30)}  |  ${$("mode").selectedOptions[0]?.textContent||""}, ${$("side").selectedOptions[0]?.textContent||""}  |  pre-breakout: ${pre}${must?", also at N: "+must:""}`;
+  return `5M: ${num("r5")}/${ci("l5",5,50)}/${num("f5")}%/${ci("n5",2,30)}  |  15M: ratio ${num("r15")}, lookback ${ci("l15",5,50)}, flat < ${num("f15")}% over ${ci("n15",2,30)}, PP-SMA <= ${num("pps")}%  |  1H: ${num("r1h")}/${ci("l1h",5,50)}/${num("f1h")}%/${ci("n1h",2,30)}  |  ${$("mode").selectedOptions[0]?.textContent||""}, ${$("side").selectedOptions[0]?.textContent||""}  |  pre: ${pre}${must?", at N: "+must:""}`;
 }
 function save(){
-  try{const s={sortK,sortDir};for(const id in DEF)s[id]=$(id).value;for(const id in SEL)s[id]=$(id).value;for(const [id] of [...PRE,...MUST])s[id]=$(id).checked;localStorage.setItem("bbscan.v2",JSON.stringify(s))}catch(e){}
+  try{const s={sortK,sortDir};for(const id in DEF)s[id]=$(id).value;for(const id in SEL)s[id]=$(id).value;for(const [id] of [...PRE,...MUST])s[id]=$(id).checked;localStorage.setItem("tpsscan.v3",JSON.stringify(s))}catch(e){}
 }
 function restore(){
-  try{const s=JSON.parse(localStorage.getItem("bbscan.v2")||"null");if(!s)return;
+  try{const s=JSON.parse(localStorage.getItem("tpsscan.v3")||"null");if(!s)return;
     for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null)$(id).value=s[id];
     for(const [id] of [...PRE,...MUST])if(s[id]!=null)$(id).checked=s[id];
     if(COLS.some(c=>c.k===s.sortK)){sortK=s.sortK;sortDir=s.sortDir===1?1:-1}}catch(e){}
 }
 
-// ---------- load (and live refresh where a meta.json is published next to the page) ----------
+// ---------- load (and live refresh when meta.json changes) ----------
 restore();
 if(window.innerWidth<700)$("setbox").open=false;
 let metaStamp=null;
-async function load(again){
-  const r=await fetch("data.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
-  let txt;
-  if(!again&&r.body&&r.body.getReader){
+async function getText(url,show){
+  const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+  if(show&&r.body&&r.body.getReader){
     const rd=r.body.getReader(),dec=new TextDecoder();let got=0;const parts=[];
     for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$("msg").textContent=`Loading data… ${(got/1048576).toFixed(1)} MB`}
-    parts.push(dec.decode());txt=parts.join("");
-  }else txt=await r.text();
-  if(!again){$("msg").textContent="Preparing 218 stocks…";await new Promise(ok=>setTimeout(ok,20))}
+    parts.push(dec.decode());return parts.join("");
+  }
+  return r.text();
+}
+async function load(again){
+  const txt=await getText("data.json",!again);
+  if(!again){$("msg").textContent="Preparing NIFTY, BANKNIFTY, SENSEX and 218 stocks…";await new Promise(ok=>setTimeout(ok,20))}
   const j=JSON.parse(txt);
   const keepDate=again&&DI>=0?DATES[DI]:null,keepTime=$("tm").value,wasLatest=DI===ND-1;
   DATES=j.dates;ND=DATES.length;
   STK=j.s.map(prep);
   PART=null;if(j.partial&&j.partial.date){const k=SLOT.indexOf(j.partial.till);PART={date:j.partial.date,k:k<0?24:k}}
   START=Math.min(10,ND-1);
-  $("dt").innerHTML=DATES.map((t,i)=>{if(i<START)return"";const dt=new Date(t+"T12:00:00");return `<option value="${i}">${esc(dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" ("+dt.toLocaleDateString("en-GB",{weekday:"short"})+")"+(PART&&PART.date===t?" live":""))}</option>`}).reverse().join("");
+  const opts=DATES.map((t,i)=>{if(i<START)return"";const dt=new Date(t+"T12:00:00");return `<option value="${i}">${esc(dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" ("+dt.toLocaleDateString("en-GB",{weekday:"short"})+")"+(PART&&PART.date===t?" live":""))}</option>`}).reverse().join("");
+  $("dt").innerHTML=opts;$("bfrom").innerHTML=opts;$("bto").innerHTML=opts;
+  $("bto").value=String(ND-1);$("bfrom").value=String(Math.max(START,ND-20));
   let di=ND-1;if(keepDate&&!wasLatest){const x=DATES.indexOf(keepDate);if(x>=0)di=x}
   if(again)$("tm").value=keepTime;
   setDay(di);
-  if(shown){const s=STK.find(x=>x.s===shown.S.s);closeSheet();if(s){const r2=rows.find(r=>r.s===s.s);if(r2)openSheet(r2)}}
+  // 5-min data loads after the table is on screen
+  try{const t5=await getText("data5.json",false);prep5(JSON.parse(t5));compute()}catch(e){}
+  if(shown){const s=shown.S.s;closeSheet();const r2=rows.find(r=>r.s===s);if(r2)openSheet(r2)}
 }
 async function poll(){
   try{
@@ -542,7 +774,7 @@ async function poll(){
     setTimeout(poll,120000);
   }catch(e){}
 }
-load(false).then(()=>poll()).catch(()=>{$("msg").textContent="Could not load the stock data. Please reload the page."});
+load(false).then(()=>poll()).catch(()=>{$("msg").textContent="Could not load the data. Please reload the page."});
 
 // ---------- Save as PDF ----------
 let dl=null,libP=null;
@@ -557,17 +789,18 @@ $("pdfbtn").addEventListener("click",async()=>{
   try{
     const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
     const tv=$("tm").value,when=tv==="all"?"whole day":"candle "+SLOT[+tv];
-    doc.setFont("helvetica","bold");doc.setFontSize(13);
-    doc.text(`BB squeeze & breakout scanner  |  ${$("dlabel").textContent}  |  ${when}`,30,28);
-    doc.setFont("helvetica","normal");doc.setFontSize(7.5);
-    doc.text(doc.splitTextToSize(settingsLine(),780),30,42);
-    doc.text(`${view.length} of ${STK.length} stocks. ${$("nlabel").textContent}. Scan signals only, not a buy or sell call.`,30,64);
+    doc.setFont("helvetica","bold");doc.setFontSize(12);
+    doc.text(`TPS breakout scanner  |  ${$("dlabel").textContent}  |  ${when}`,30,26);
+    doc.setFont("helvetica","normal");doc.setFontSize(7);
+    doc.text("Developed by - Suman Kumar",30,37);
+    doc.text(doc.splitTextToSize(settingsLine(),780),30,47);
+    doc.text(`${view.length} of ${STK.length} symbols. ${$("nlabel").textContent}. Scan signals only, not a buy or sell call.`,30,67);
     const head=[COLS.map(c=>c.t+(c.sub?" "+c.sub:""))];
     const body=view.map(r=>COLS.map(c=>c.txt?r.s:c.time?SLOT[r.t]:c.lab?r.tags.map(t=>t[0].replace("↑","up").replace("↓","down")).join(" "):fmt(r[c.k],c.d)));
-    doc.autoTable({head,body,startY:72,styles:{fontSize:7,cellPadding:2.5,halign:"right"},headStyles:{fillColor:[18,64,224],halign:"right"},
+    doc.autoTable({head,body,startY:74,styles:{fontSize:6,cellPadding:2,halign:"right"},headStyles:{fillColor:[18,64,224],halign:"right"},
       columnStyles:{0:{halign:"left",fontStyle:"bold"},[COLS.length-1]:{halign:"left"}},
-      didParseCell:h=>{if(h.section!=="body")return;const c=COLS[h.column.index],r=view[h.row.index];if(c&&c.hit&&r&&r.e.f[c.hit])h.cell.styles.fillColor=[215,245,223]}});
-    const fname=`BB scan ${$("dlabel").textContent.replace(/^(Live|Data): /,"").replace(/[ ,:]/g,"")}${tv==="all"?"":" "+SLOT[+tv].replace(":","")}.pdf`;
+      didParseCell:h=>{if(h.section!=="body")return;const c=COLS[h.column.index],r=view[h.row.index];if(!r)return;if(r.S.idx)h.cell.styles.fillColor=[255,244,214];if(c&&c.hit&&r.e.f[c.hit])h.cell.styles.fillColor=[215,245,223]}});
+    const fname=`TPS scan ${$("dlabel").textContent.replace(/^(Live|Data): /,"").replace(/[ ,:]/g,"")}${tv==="all"?"":" "+SLOT[+tv].replace(":","")}.pdf`;
     await dl.save({filename:fname,data:doc.output("blob")});
     note("PDF saved.");
   }catch(e){
