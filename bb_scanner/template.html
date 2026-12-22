@@ -160,9 +160,6 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
         <div class="row2">
           <label>Show<select id="mode">
             <option value="pb">Pre-breakout (N-1) + breakout (N)</option>
-            <option value="s9">S9 candle at N</option>
-            <option value="s9b">S9 BREAKOUT at N</option>
-            <option value="s9p">S9 PERFECT at N</option>
             <option value="pre">Pre-breakout now (watch list)</option>
             <option value="bo">Breakout only</option>
             <option value="all">All stocks</option>
@@ -294,7 +291,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes below R3 when bullish, or above S3 when bearish.</li>
       <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9 formed on the opposite side.</li>
       <li><b>Side:</b> both, bullish only or bearish only.</li>
-      <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to add it to the Show choice.</li>
+      <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to keep only stocks with that label at candle N. To see every stock with that label, set Show to "All stocks" and tick it.</li>
     </ul>
     <h3 class="pt">3. Settings and filters</h3>
     <p>Home has two separate boxes: <b>Setup</b> (Show, Side, pre-breakout and candle N conditions) and <b>Settings and filters</b> (5M, 15M, 1H values and the gap filter). Each has its own Hide/Show. 5M, 15M and 1H each have their own squeeze ratio, lookback, flat % and flat candles. A ratio of 0.7 means squeeze when the band width is below 70% of its average. Max PP-SMA distance %: leave it blank to switch it off; type a value to keep only stocks whose PP is that close to the 20 SMA of that timeframe. <b>Gap filter:</b> tick "Hide gap up / down" to remove stocks that opened more than the given % above or below the previous close.</p>
@@ -949,7 +946,7 @@ function save(){
 }
 function restore(){
   try{let s=JSON.parse(localStorage.getItem("tpsscan.v5")||"null");if(!s){s=JSON.parse(localStorage.getItem("tpsscan.v4")||"null");if(s)delete s.sortK}if(!s)return;if(s.g_on!=null)$("g_on").checked=s.g_on;
-    for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null)$(id).value=s[id];
+    for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null&&[...$(id).options].some(o=>o.value===s[id]))$(id).value=s[id];
     for(const [id] of [...PRE,...MUST])if(s[id]!=null)$(id).checked=s[id];
     /* sort is not restored: every visit starts in candle-length order */}catch(e){}
 }

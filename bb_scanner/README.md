@@ -92,3 +92,4 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   uses the internal "all" scan (first signal of the day).
 - Time column replaced by "Candle %" (high-low of candle N / close, 22 Dec 8:34 PM user); default order = that column ascending (pri, wick on exact ties). Ladder rows use the 15-min candle for Candle %.
 - "Back to default page" button (#reset2) in Settings and filters; same resetAll() as Setup reset: settings, filters, setup, sort, search, 5M-1H columns hidden, Ladder 09:30.
+- Show dropdown no longer has S9 / S9 BREAKOUT / S9 PERFECT (user 22 Dec 9 PM); use Show "All stocks" + tick under "Also needed at candle N". Old saved mode values are ignored on restore.
