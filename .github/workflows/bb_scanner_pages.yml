@@ -1,17 +1,10 @@
-# TPS Breakout Scanner — GitHub Pages par live dashboard
-# Market time (Mon–Fri) me 9:20 se 10:00 tak har 5 min, uske baad har 15 min: Yahoo se NIFTY, BANKNIFTY, SENSEX aur F&O stocks ka 60 din ka
-# 15-min (volume ke saath), 21 din ka 5-min data, aaj ki band ho chuki candles tak; phir site GitHub Pages par. Koi API key/secret nahi chahiye.
-# IST = UTC + 5:30, isliye cron UTC me hai. Dhyan: GitHub ka schedule kabhi kabhi 5–15 min
-# (kabhi zyada) late chalta hai, ya bheed me ek run chhoot bhi sakta hai.
-name: TPS Breakout Scanner Live (Pages)
+# TPS Breakout Scanner — GitHub Pages par site daalna.
+# Ise "TPS Breakout Scanner Live (Upstox)" workflow har candle ke baad khud chalata hai.
+# Haath se chalane par: scanner-site branch ho to wahi site, warna Yahoo se abhi ka data bana kar.
+name: TPS Breakout Scanner Deploy (Pages)
 
 on:
-  schedule:
-    - cron: "52,57 3 * * 1-5"                    # 9:22, 9:27 IST (5-min candles)
-    - cron: "2,7,12,17,22,27,32,47 4 * * 1-5"    # 9:32 ... 10:02 har 5 min, phir 10:17 IST
-    - cron: "2,17,32,47 5-9 * * 1-5"             # 10:32, 10:47 ... 15:17 IST har 15 min
-    - cron: "2,17,47 10 * * 1-5"                 # 15:32, 15:47 IST, aur 16:17 IST (poora din)
-  workflow_dispatch:                   # Actions tab → Run workflow se haath se
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,30 +16,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Build site (Yahoo data, no key)
-        run: python bb_scanner/update_dashboard.py --intraday --out _site/bbscanner
-      - name: Home page link
+      - name: Get the latest site
         run: |
-          printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=bbscanner/"><a href="bbscanner/">TPS breakout scanner</a>\n' > _site/index.html
+          mkdir -p _site
+          if git fetch -q --depth 1 origin scanner-site 2>/dev/null; then
+            git --work-tree=_site checkout FETCH_HEAD -- .
+            echo "Using scanner-site branch"
+          else
+            python3 bb_scanner/update_dashboard.py --intraday --out _site/bbscanner
+            printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=bbscanner/"><a href="bbscanner/">TPS breakout scanner</a>\n' > _site/index.html
+            echo "No scanner-site branch yet: built from Yahoo"
+          fi
+          ls -la _site _site/bbscanner
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}bbscanner/
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

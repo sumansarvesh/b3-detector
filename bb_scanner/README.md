@@ -55,7 +55,7 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   use the running candle with the 5-min close. Whole day = 5-min 09:20..10:00 plus every 15-min candle, in time order.
   Yahoo gives the 09:15-09:20 candle zero volume (also left out of the first 15-min candle), so at 09:20 the page uses
   the average typical price as VWAP. --intraday also counts a day as live once 5-min candles close (partial.till5).
-  The GitHub workflow runs every 5 min 09:22..10:02 IST, then every 15 min.
+  On GitHub, see "Live on GitHub with Upstox" below.
 - v6 (22 Dec): Home has two boxes, "Setup" (#setupbox: mode, side, pre-breakout, at-N ticks, reset) and "Settings and
   filters" (#setbox: 5M/15M/1H values + gap filter). 5-min chips have a light blue background. Default sort (hidden key "pri"): candle N
   length (high-low, % of close) smallest first; equal length to 0.01%, least wick first; sort is not restored from localStorage. No Size/Candle/Wick columns
@@ -68,3 +68,21 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
 - Index current-month futures are NOT included: Yahoo has no NSE futures data. Needs a broker API (e.g. Upstox) with a
   token kept in GitHub Secrets.
 - The page polls meta.json every 2 minutes and reloads when `updated` changes.
+
+## Live on GitHub with Upstox (22 Dec 2026)
+
+- `live_upstox.py`: one long run per half day. History once at start (Upstox: 15-min 3 months, 5-min 1 month,
+  daily ~6 months; 5 requests per symbol), then today's 5-min candles for every symbol (1 request each) 40 s after
+  each candle closes: 09:20..10:00 every 5 min, 10:15..15:30 every 15 min, final full day at 16:20. Today's 15-min
+  candles are made from the 5-min ones; after 15:45 it also reads today's daily candle for the official close.
+  Rate limiter keeps under Upstox's 500/min and 2000/30 min. Stops at 09:45 if there are no candles (holiday).
+- Token: GitHub Secret `UPSTOX_ANALYTICS_TOKEN` (Upstox Developer Apps > Analytics > Generate Token, valid 1 year,
+  read-only). Missing or refused token: the run says so in its summary and uses Yahoo instead.
+  Instrument keys come from Upstox's public NSE/BSE instrument file; indices use NSE_INDEX|Nifty 50,
+  NSE_INDEX|Nifty Bank, BSE_INDEX|SENSEX. A symbol Upstox doesn't map falls back to Yahoo.
+- `publish.sh`: pushes `_site` to branch `scanner-site` as one fresh commit (skips if data unchanged) and starts
+  `bb_scanner_pages.yml` (deploy to Pages).
+- Workflows: `bb_scanner_live.yml` (08:50 IST run until 14:20; 14:15 IST run waits, then until 16:25; Run workflow
+  anytime) and `bb_scanner_pages.yml` (deploy only).
+- Not tested against the real Upstox API from Claude's side (Upstox hosts are blocked there); tested with Upstox-shaped
+  data built from Yahoo: output identical to the Yahoo build.
