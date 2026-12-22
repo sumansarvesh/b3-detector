@@ -348,7 +348,7 @@ const COLS=[
   {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
   {k:"nl",t:"Labels",lab:1}
 ];
-let DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="t",sortDir=1,D5=null,D5IDX={},TM="all";
+let D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="t",sortDir=1,D5=null,D5IDX={},TM="all";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
 const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
@@ -809,6 +809,8 @@ function fillTimes(){
   const live=PART&&DATES[DI]===PART.date,m=live?PART.k:24,m5=live?PART.k5:8,has5=!!(D5&&D5IDX[DATES[DI]]!==undefined);
   if(TM!=="all"&&(TM[0]==="f"?!has5||+TM.slice(1)>m5:+TM>m))TM="all";
   let h=`<button type="button" class="wd" data-k="all" aria-pressed="${TM==="all"}">Whole day</button>`;
+  if(!D5)h+=`<span class="cl">5-min candles: ${D5ERR?"could not load, please reload the page":"loading…"}</span>`;
+  else if(!has5)h+=`<span class="cl">5-min candles: only for ${esc(dayText(D5IDX[DATES[ND-1]]!==undefined?DATES.indexOf(D5[0]):ND-1))} onwards</span>`;
   if(has5&&m5>=0)h+=`<span class="cl">5-min candles</span>`+SLOT5.slice(0,m5+1).map((t,j)=>`<button type="button" class="c5" data-k="f${j}" aria-pressed="${"f"+j===TM}">${t}</button>`).join("");
   if(m>=0)h+=`<span class="cl">15-min candles</span>`+SLOT.slice(0,m+1).map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===TM}">${t}</button>`).join("");
   $("chips").innerHTML=h;
@@ -892,7 +894,8 @@ async function load(again){
   let di=ND-1;if(keepDate&&!wasLatest){const x=DATES.indexOf(keepDate);if(x>=0)di=x}
   setDay(di);
   // 5-min data loads after the table is on screen
-  try{const t5=await getText("data5.json",false);prep5(JSON.parse(t5));fillTimes();setTime()}catch(e){}
+  try{const t5=await getText("data5.json",false);prep5(JSON.parse(t5));D5ERR=false}catch(e){D5ERR=true}
+  fillTimes();setTime();
   if(shown){const s=shown.S.s;closeSheet();const r2=rows.find(r=>r.s===s);if(r2)openSheet(r2)}
 }
 async function poll(){
