@@ -90,3 +90,4 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   09:15-09:20, 10-min 09:15-09:25 and 15-min 09:15-09:30 candles, same direction; shown in the 09:30 slot. 10-min series
   built in prep5 from 5-min closes on the 09:15 grid (b10, i10). 10-min N-1 = previous day's close state. Backtest still
   uses the internal "all" scan (first signal of the day).
+- Time column replaced by "Candle %" (high-low of candle N / close, 22 Dec 8:34 PM user); default order = that column ascending (pri, wick on exact ties). Ladder rows use the 15-min candle for Candle %.

@@ -282,7 +282,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
   <div class="prose">
     <h2>How to use</h2>
     <h3 class="pt">1. Date and candle</h3>
-    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are two rows of time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. <b>Ladder 09:30</b> (the default) shows only stocks where the chosen setup forms on all three first candles of the day: the 5-min candle (09:15 to 09:20), the 10-min candle (09:15 to 09:25) and the 15-min candle (09:15 to 09:30), all on the same side. It is checked when the 15-min candle closes at 09:30. The 10-min candle is built from the first two 5-min candles. Ladder works only for 09:30 and only on dates with 5-min data. Ladder rows show "ladder" next to the time. A row from a 5-min candle shows "5m" next to its time. 5-min data covers only about the last 20 trading days. The results line above the table shows which date and candle you are looking at.</p>
+    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are two rows of time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. <b>Ladder 09:30</b> (the default) shows only stocks where the chosen setup forms on all three first candles of the day: the 5-min candle (09:15 to 09:20), the 10-min candle (09:15 to 09:25) and the 15-min candle (09:15 to 09:30), all on the same side. It is checked when the 15-min candle closes at 09:30. The 10-min candle is built from the first two 5-min candles. Ladder works only for 09:30 and only on dates with 5-min data. Ladder rows carry the label LADDER 5·10·15. 5-min data covers only about the last 20 trading days. The results line above the table shows which date and candle you are looking at.</p>
     <h3 class="pt">2. Setup</h3>
     <ul>
       <li><b>Pre-breakout (N-1) + breakout (N):</b> the ticked conditions must pass at candle N-1 (default 15M squeeze + 15M flat), and candle N must close outside the Bollinger band. An up breakout counts only on a green candle (close above open), a down breakout only on a red candle.</li>
@@ -328,9 +328,9 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <p><b>Step 4, what happened after N.</b> From the 11:00 close of 75.87 to the end of the day: Max fav <span class="n">+1.75%</span> (high 77.20), Max adv <span class="n">-0.33%</span>, End <span class="n">+1.37%</span> (close 76.91). Tap the NHPC row on Home to see every later candle.</p>
     <h3 class="pt">4. Table</h3>
     <ul>
-      <li>By default the list is ordered by the length of candle N (high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" to get this order back.</li>
+      <li>By default the list is ordered by the Candle % column (length of candle N, high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" to get this order back.</li>
       <li>Tap a column name to sort low to high; tap again for high to low.</li>
-      <li>At first the table shows only Symbol, Time, Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
+      <li>At first the table shows only Symbol, Candle % (high minus low of candle N, as % of its close), Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
       <li>Green cells pass your settings. Labels: S9 (green bullish, red bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
       <li>Tap a row to see that day's chart and the result of every later candle.</li>
       <li>NIFTY, BANKNIFTY and SENSEX appear on top in yellow rows.</li>
@@ -373,7 +373,7 @@ const SLOT=Array.from({length:25},(_,k)=>{const m=570+15*k;return String(Math.fl
 const SLOT5=Array.from({length:9},(_,j)=>{const m=560+5*j;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
 const COLS=[
   {k:"s",t:"Symbol",txt:1},
-  {k:"t",t:"Time",sub:"candle N",time:1},
+  {k:"cs",t:"Candle %",sub:"high-low N",d:2},
   {k:"c",t:"Price",sub:"close N",d:2},
   {k:"r3",t:"R3-PP %",sub:"today",d:2},
   {k:"sq5",grp:1,t:"5M",sub:"Sq %",d:1,hit:"S5"},
@@ -736,7 +736,8 @@ function render(){
     return sortDir*(x-y)||a.s.localeCompare(b.s);
   });
   const SC=COLS.filter(c=>!c.grp||GCOLS);
-  $("hdr").innerHTML=SC.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
+  const sk=sortK==="pri"?"cs":sortK;
+  $("hdr").innerHTML=SC.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sk?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sk?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
   $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+SC.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
     if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':r.tf==="L"?'<small class="tf">ladder</small>':""}</td>`;
@@ -911,7 +912,7 @@ $("chips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(
 
 // ---------- events ----------
 $("hdr").addEventListener("click",ev=>{
-  const th=ev.target.closest("th");if(!th)return;const k=th.dataset.k;
+  const th=ev.target.closest("th");if(!th)return;let k=th.dataset.k;if(k==="cs")k="pri";   // Candle % sorts by length, less wick first on ties
   if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="s"||k==="t"||k==="pri"||k==="cs"||k==="wk"||k.startsWith("pps")||k.startsWith("fl")||k.startsWith("bw"))?1:-1}
   render();
 });
