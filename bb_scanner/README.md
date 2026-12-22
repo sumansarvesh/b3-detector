@@ -56,6 +56,9 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   Yahoo gives the 09:15-09:20 candle zero volume (also left out of the first 15-min candle), so at 09:20 the page uses
   the average typical price as VWAP. --intraday also counts a day as live once 5-min candles close (partial.till5).
   The GitHub workflow runs every 5 min 09:22..10:02 IST, then every 15 min.
+- v6 (22 Dec): Home has two boxes, "Setup" (#setupbox: mode, side, pre-breakout, at-N ticks, reset) and "Settings and
+  filters" (#setbox: 5M/15M/1H values + gap filter). 5-min chips have a light blue background. Default sort = Size:
+  candle N range % split into thirds of the day's list (Small/Medium/Big), then least wick % first. localStorage tpsscan.v5.
 - Theme is light graphite (v4, 22 Dec). Time picker is a row of small boxes, not a dropdown.
 - PP, R3, S3 from the previous session's daily H/L/C. Index rows (k:"idx") are pinned on top and shaded yellow.
 - Index current-month futures are NOT included: Yahoo has no NSE futures data. Needs a broker API (e.g. Upstox) with a

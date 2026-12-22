@@ -86,10 +86,12 @@ td.lab,td.txt{text-align:left;font-family:Inter,sans-serif}
 .chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .chips .wd{min-width:96px;font-family:Inter,sans-serif}
 .chips .cl{flex-basis:100%;font:600 12px Inter,sans-serif;color:var(--mut);margin:4px 0 0}
-.chips .c5{border-style:dashed}
+.chips .c5{border-style:dashed;background:light-dark(#e6f0fa,#1b2633)}
+.chips .c5[aria-pressed=true]{background:var(--blue)}
 td small.tf{font:500 10px Inter,sans-serif;color:var(--mut);margin-left:3px}
 .cap{font:600 14px Inter,sans-serif;margin:0 0 6px;color:var(--ink)}
 .cap span{font-family:Roboto,sans-serif}
+td.sz0{color:var(--hitink);font-weight:600}td.sz2{color:var(--mut)}
 .notes{font-size:12.5px;color:var(--mut);margin:10px 0 0}
 .notes p{margin:4px 0}
 .msg{font-size:13px;color:var(--mut);padding:20px 4px}
@@ -145,39 +147,9 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
   </div>
   <div class="chips no-print" id="chips" role="group" aria-label="Candle time"></div>
 
-  <details class="set no-print" id="setbox" open>
-    <summary>Settings and filters <span id="sumtxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
+  <details class="set no-print" id="setupbox" open>
+    <summary>Setup <span id="sumtxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
     <div class="grid">
-      <fieldset>
-        <legend>5M</legend>
-        <div class="row2">
-          <label>Squeeze ratio<input type="number" id="r5" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
-          <label>Squeeze lookback<input type="number" id="l5" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
-          <label>Flat % below<input type="number" id="f5" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
-          <label>Flat candles<input type="number" id="n5" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
-          <label>Max PP-SMA distance %<input type="number" id="pps5" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>15M</legend>
-        <div class="row2">
-          <label>Squeeze ratio<input type="number" id="r15" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
-          <label>Squeeze lookback<input type="number" id="l15" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
-          <label>Flat % below<input type="number" id="f15" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
-          <label>Flat candles<input type="number" id="n15" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
-          <label>Max PP-SMA distance %<input type="number" id="pps15" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
-        </div>
-      </fieldset>
-      <fieldset>
-        <legend>1H</legend>
-        <div class="row2">
-          <label>Squeeze ratio<input type="number" id="r1h" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
-          <label>Squeeze lookback<input type="number" id="l1h" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
-          <label>Flat % below<input type="number" id="f1h" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
-          <label>Flat candles<input type="number" id="n1h" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
-          <label>Max PP-SMA distance %<input type="number" id="pps1h" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
-        </div>
-      </fieldset>
       <fieldset>
         <legend>Setup</legend>
         <div class="row2">
@@ -211,12 +183,50 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
           <label><input type="checkbox" id="m_s9b">S9 BREAKOUT</label>
           <label><input type="checkbox" id="m_s9p">S9 PERFECT</label>
         </div>
-        <p class="sub">Gap filter</p>
+        <div class="btns"><button type="button" id="reset">Reset to default</button></div>
+      </fieldset>
+    </div>
+  </details>
+  <details class="set no-print" id="setbox" open>
+    <summary>Settings and filters <span id="settxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
+    <div class="grid">
+      <fieldset>
+        <legend>5M</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r5" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l5" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f5" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n5" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps5" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>15M</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r15" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l15" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f15" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n15" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps15" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>1H</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r1h" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l1h" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f1h" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n1h" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps1h" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Filter</legend>
+        <p class="sub" style="margin-top:0">Gap filter</p>
         <div class="row2">
           <label class="must" style="align-self:end"><span style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:22px;padding:0 12px;min-height:44px;color:var(--ink);font-size:14px;background:var(--bg)"><input type="checkbox" id="g_on">Hide gap up / down</span></label>
           <label>Gap % above<input type="number" id="gmax" value="1" step="0.1" min="0" max="20" inputmode="decimal"></label>
         </div>
-        <div class="btns"><button type="button" id="reset">Reset to default</button></div>
       </fieldset>
     </div>
   </details>
@@ -280,9 +290,10 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>Gap filter:</b> "Hide gap up / down" tick karne par jin stocks ka open pichhle close se diye gaye % se zyada upar ya neeche khula, wo hat jaate hain.</li>
     </ul>
     <h3>3. Settings</h3>
-    <p>5M, 15M aur 1H ke liye alag squeeze ratio, lookback, flat % aur flat candles. Ratio 0.7 matlab band width apne average ke 70% se kam ho to squeeze. Max PP-SMA distance % khaali ho to band hai; value daalne par sirf wahi stocks aate hain jinka PP us timeframe ke 20 SMA ke itne paas hai.</p>
+    <p>Home par do alag box hain: <b>Setup</b> (Show, Side, pre-breakout aur candle N ki shartein) aur <b>Settings and filters</b> (5M, 15M, 1H ki values aur gap filter). Dono ko unke Hide/Show se alag band ya khola ja sakta hai. 5M, 15M aur 1H ke liye alag squeeze ratio, lookback, flat % aur flat candles. Ratio 0.7 matlab band width apne average ke 70% se kam ho to squeeze. Max PP-SMA distance % khaali ho to band hai; value daalne par sirf wahi stocks aate hain jinka PP us timeframe ke 20 SMA ke itne paas hai.</p>
     <h3>4. Table</h3>
     <ul>
+      <li>Shuru me list <b>Size</b> ke hisaab se lagti hai: pehle sabse chhoti candle N wale stocks (Small), phir Medium, phir Big. Har group me pehle wo jinki candle me wick sabse kam hai (bald candle). Candle % = high se low ka farak, close ke % me. Wick % = candle me wick ka hissa. Small, Medium, Big us din ki list ko teen barabar hisson me baant kar bante hain.</li>
       <li>Column ke naam par tap: badhte kram, dobara tap: ghatte kram.</li>
       <li>Hare cell aapki setting pass karte hain. Labels me S9 (hara bullish, laal bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
       <li>Kisi row par tap karke us din ka chart aur har agli candle ka nateeja dekhiye.</li>
@@ -328,6 +339,9 @@ const COLS=[
   {k:"s",t:"Symbol",txt:1},
   {k:"t",t:"Time",sub:"candle N",time:1},
   {k:"c",t:"Price",sub:"close N",d:2},
+  {k:"pri",t:"Size",sub:"candle N",size:1},
+  {k:"cs",t:"Candle %",sub:"high-low",d:2},
+  {k:"wk",t:"Wick %",sub:"of candle",d:0},
   {k:"gap",t:"Gap %",sub:"open vs prev close",d:2,sign:1},
   {k:"vw",t:"VWAP %",sub:"close vs VWAP",d:2,sign:1},
   {k:"r3",t:"R3-PP %",sub:"today",d:2},
@@ -348,7 +362,7 @@ const COLS=[
   {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
   {k:"nl",t:"Labels",lab:1}
 ];
-let D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="t",sortDir=1,D5=null,D5IDX={},TM="all";
+let D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="pri",sortDir=1,D5=null,D5IDX={},TM="all";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
 const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
@@ -528,7 +542,7 @@ function evalAt(S,di,k,P,want){
   const s9=s9At(S,i,pp),vw=S.VW[i],hasVW=isFinite(vw);
   const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
   const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
-  return {S,di,i,k:kk,tf:15,min:570+15*kk,c,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+  return {S,di,i,k:kk,tf:15,min:570+15*kk,c,o:S.O[i],hi:S.H[i],lw:S.L[i],f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
 // candle N = 5-min candle j (0..8 = 09:20..10:00)
 function evalAt5(S,di,j,P,want){
@@ -555,7 +569,7 @@ function evalAt5(S,di,j,P,want){
   const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
   const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
   const kk=Math.floor(j/3),ii=S.pos[di*25+kk];
-  return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+  return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,o:E.o,hi:E.h,lw:E.l,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
 const tlabel=e=>e.tf===5?SLOT5[e.j]:SLOT[e.k];
 function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
@@ -618,7 +632,7 @@ function scanDay(di,tv,C){
     else if(lastK>=0)e=tryK(Math.min(+tv,lastK));
     if(!e)continue;
     const dir=sigDir(e,C.mode),res=resultE(S,e,dir);
-    const r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.tf,c:e.c,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
+    const rg=e.hi-e.lw,r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.tf,c:e.c,cs:rg/e.c*100,wk:rg>0?(rg-Math.abs(e.c-e.o))/rg*100:0,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
       sq5:e.a5?e.a5.sq:NaN,bw5:e.a5?e.a5.bw:NaN,fl5:e.a5?e.a5.fl:NaN,
       sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,
       mfe:res?res.mfe:NaN,mae:res?res.mae:NaN,end:res?res.end:NaN,tags:[]};
@@ -644,6 +658,9 @@ function tmText(){return TM==="all"?"whole day":TM[0]==="f"?"5-min candle "+SLOT
 function compute(){
   if(!STK.length||DI<0)return;
   rows=scanDay(DI,TM,cfg());
+  // candle size groups: smallest third = Small, middle = Medium, largest = Big; inside a group, less wick first
+  const cs=rows.map(r=>r.cs).filter(isFinite).sort((a,b)=>a-b),n=cs.length,t1=n?cs[Math.floor((n-1)/3)]:0,t2=n?cs[Math.floor(2*(n-1)/3)]:0;
+  for(const r of rows){r.sz=!isFinite(r.cs)?2:r.cs<=t1?0:r.cs<=t2?1:2;r.pri=r.sz*1000+r.wk}
   $("cap").innerHTML=`Results: <span>${esc(dayText(DI))}</span> · ${tmText()}${PART&&DATES[DI]===PART.date?" (live)":""}`;
   render();
 }
@@ -661,6 +678,7 @@ function render(){
   $("hdr").innerHTML=COLS.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
   $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+COLS.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
+    if(c.size)return `<td class="txt sz${r.sz}">${["Small","Medium","Big"][r.sz]}</td>`;
     if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td>`;
     if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
     const v=r[c.k];let cls=c.hit&&r.e.f[c.hit]?"hit":"";
@@ -671,6 +689,7 @@ function render(){
   $("msg").textContent=view.length?"":"No symbol meets this setup at this candle. Try Whole day, the other side, or looser limits.";
   $("msg").style.display=view.length?"none":"block";
   summary();
+  $("settxt").textContent=$("g_on").checked?`Gap filter on (${num("gmax")}%)`:"";
   $("sumtxt").textContent=($("mode").selectedOptions[0]?.textContent||"")+" · "+($("side").selectedOptions[0]?.textContent||"");
   save();
   renderOptions();
@@ -832,7 +851,7 @@ $("chips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(
 // ---------- events ----------
 $("hdr").addEventListener("click",ev=>{
   const th=ev.target.closest("th");if(!th)return;const k=th.dataset.k;
-  if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="s"||k==="t"||k.startsWith("pps")||k.startsWith("fl")||k.startsWith("bw"))?1:-1}
+  if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="s"||k==="t"||k==="pri"||k==="cs"||k==="wk"||k.startsWith("pps")||k.startsWith("fl")||k.startsWith("bw"))?1:-1}
   render();
 });
 $("hdr").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.target.click()}});
@@ -848,7 +867,7 @@ $("q").addEventListener("input",render);
 $("reset").addEventListener("click",()=>{
   for(const id in DEF)$(id).value=DEF[id];for(const id in SEL)$(id).value=SEL[id];
   for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;$("g_on").checked=false;
-  sortK="t";sortDir=1;compute();
+  sortK="pri";sortDir=1;compute();
 });
 function settingsLine(){
   const pre=PRE.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+")||"none";
@@ -857,10 +876,10 @@ function settingsLine(){
   return `5M: ${num("r5")}/${ci("l5",5,50)}/${num("f5")}%/${ci("n5",2,30)}${pp("pps5")}  |  15M: ${num("r15")}/${ci("l15",5,50)}/${num("f15")}%/${ci("n15",2,30)}${pp("pps15")}  |  1H: ${num("r1h")}/${ci("l1h",5,50)}/${num("f1h")}%/${ci("n1h",2,30)}${pp("pps1h")}  |  ${$("mode").selectedOptions[0]?.textContent||""}, ${$("side").selectedOptions[0]?.textContent||""}  |  pre: ${pre}${must?", at N: "+must:""}${$("g_on").checked?`, hide gap > ${num("gmax")}%`:""}`;
 }
 function save(){
-  try{const s={sortK,sortDir};for(const id in DEF)s[id]=$(id).value;for(const id in SEL)s[id]=$(id).value;for(const [id] of [...PRE,...MUST])s[id]=$(id).checked;s.g_on=$("g_on").checked;localStorage.setItem("tpsscan.v4",JSON.stringify(s))}catch(e){}
+  try{const s={sortK,sortDir};for(const id in DEF)s[id]=$(id).value;for(const id in SEL)s[id]=$(id).value;for(const [id] of [...PRE,...MUST])s[id]=$(id).checked;s.g_on=$("g_on").checked;localStorage.setItem("tpsscan.v5",JSON.stringify(s))}catch(e){}
 }
 function restore(){
-  try{const s=JSON.parse(localStorage.getItem("tpsscan.v4")||"null");if(!s)return;if(s.g_on!=null)$("g_on").checked=s.g_on;
+  try{let s=JSON.parse(localStorage.getItem("tpsscan.v5")||"null");if(!s){s=JSON.parse(localStorage.getItem("tpsscan.v4")||"null");if(s)delete s.sortK}if(!s)return;if(s.g_on!=null)$("g_on").checked=s.g_on;
     for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null)$(id).value=s[id];
     for(const [id] of [...PRE,...MUST])if(s[id]!=null)$(id).checked=s[id];
     if(COLS.some(c=>c.k===s.sortK)){sortK=s.sortK;sortDir=s.sortDir===1?1:-1}}catch(e){}
@@ -868,7 +887,7 @@ function restore(){
 
 // ---------- load (and live refresh when meta.json changes) ----------
 restore();
-if(window.innerWidth<700)$("setbox").open=false;
+if(window.innerWidth<700){$("setbox").open=false;$("setupbox").open=false}
 let metaStamp=null;
 async function getText(url,show){
   const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
