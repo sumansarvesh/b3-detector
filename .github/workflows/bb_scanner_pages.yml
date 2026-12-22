@@ -1,0 +1,44 @@
+# TPS Breakout Scanner — GitHub Pages par site daalna.
+# Ise "TPS Breakout Scanner Live (Upstox)" workflow har candle ke baad khud chalata hai.
+# Haath se chalane par: scanner-site branch ho to wahi site, warna Yahoo se abhi ka data bana kar.
+name: TPS Breakout Scanner Deploy (Pages)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: bb-scanner-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the latest site
+        run: |
+          mkdir -p _site
+          if git fetch -q --depth 1 origin scanner-site 2>/dev/null; then
+            git --work-tree=_site checkout FETCH_HEAD -- .
+            echo "Using scanner-site branch"
+          else
+            python3 bb_scanner/update_dashboard.py --intraday --out _site/bbscanner
+            printf '<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=bbscanner/"><a href="bbscanner/">TPS breakout scanner</a>\n' > _site/index.html
+            echo "No scanner-site branch yet: built from Yahoo"
+          fi
+          ls -la _site _site/bbscanner
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

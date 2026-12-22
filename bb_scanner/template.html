@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TPS breakout scanner</title>
+<meta name="claude:search" content="TPS breakout scanner for NSE indices and F&O stocks: finds Bollinger Band squeeze, flat bands, breakouts and S9 candles candle by candle on 5-minute, 15-minute and 1-hour charts. You pick a date and a 15-minute time slot, set limits, filter setups, sort any column, tap a stock to see how each later candle moved, check option-side levels and run a backtest over past sessions. It looks like a compact engineering datasheet with a blue title strip, a tab bar and a dense sortable table. Also called a BB squeeze screener or breakout scanner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121314);--ink:light-dark(#16181b,#e9eaec);--mut:light-dark(#5f646b,#a2a7ae);--zone:light-dark(#f0f1f3,#1c1e21);--line:light-dark(#d9dcdf,#303338);--blue:#5b626c;--acc:light-dark(#3f454e,#c9ced6);--hit:light-dark(#d7f5df,#0f3a22);--hitink:light-dark(#0b6b2c,#7fe0a0);--neg:light-dark(#b3261e,#ff8a80);--negbg:light-dark(#fde3e1,#3d1414);--head:light-dark(#f6f7f8,#18191c);--idx:light-dark(#fff4d6,#2e2610);--idxink:light-dark(#7a5200,#ffd36e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:40px}
+.num,td,input[type=number],select,.count b,.sum b,.kp b{font-family:Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--blue);color:#fff;padding:14px 16px 12px}
+h1{font:700 24px/1.12 "Space Grotesk",sans-serif;margin:0}
+header .by{margin:4px 0 0;font-size:13.5px;opacity:.92}
+nav{position:sticky;top:0;z-index:15;background:var(--blue);display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto}
+nav a{flex:1 0 auto;text-align:center;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:9px 12px;border-radius:8px;background:rgba(255,255,255,.12);min-height:40px}
+nav a[aria-current=page]{background:#fff;color:var(--blue)}
+nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:12px 12px 0}
+section[hidden]{display:none}
+.dates{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px}
+.date{display:inline-block;background:var(--zone);color:var(--acc);font:600 13px Roboto,sans-serif;padding:4px 9px;border-radius:4px;border:1px solid var(--line)}
+.date.live{background:#ffe066;color:#3a2a00;border-color:#e6c200}
+details.set{background:var(--zone);border:1px solid var(--line);border-radius:8px;margin-bottom:10px}
+details.set>summary{cursor:pointer;padding:10px 12px;font-weight:600;list-style:none;display:flex;gap:8px;justify-content:space-between;align-items:center;min-height:44px}
+details.set>summary::after{content:"Show";font-weight:500;color:var(--acc);font-size:14px}
+details.set[open]>summary::after{content:"Hide"}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:0 12px 12px}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:8px 10px 10px;margin:0;background:var(--bg)}
+legend{font:600 14px "Space Grotesk",sans-serif;padding:0 4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+label{display:block;font-size:12.5px;color:var(--mut)}
+input[type=number],input[type=search],select{width:100%;font-size:16px;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px;margin-top:2px}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.sub{font-size:12.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+.must{display:flex;flex-wrap:wrap;gap:6px}
+.must label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:22px;padding:0 12px;min-height:40px;color:var(--ink);font-size:14px;background:var(--bg);cursor:pointer}
+.must input{width:18px;height:18px;accent-color:var(--blue);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);color:#fff;border-color:var(--blue);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,th:focus-visible,tr:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pick{display:flex;gap:8px;align-items:flex-end;margin:0 0 8px}
+.pick button{min-width:44px;min-height:44px;font-size:16px}
+.pick label{flex:1}
+.bar{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.bar input{flex:1;min-width:0}
+#gcols{white-space:nowrap;font-size:13px;padding:0 10px}
+#gcols[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.count{font-size:13px;color:var(--mut);white-space:nowrap}
+.count b{color:var(--ink);font-size:16px}
+.sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--zone)}
+.sum:empty{display:none}
+.sum b{color:var(--ink);font-size:15px}
+.wrap{overflow:auto;max-height:calc(100vh - 150px);border:1px solid var(--line);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:7px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;z-index:2;background:var(--head);font:600 12px Inter,sans-serif;color:var(--mut);cursor:pointer;user-select:none;vertical-align:bottom;line-height:1.25}
+th small{display:block;font-weight:500;font-size:11px}
+th.on{color:var(--acc)}
+th .ar{font-size:10px}
+.st th:first-child,.st td:first-child{position:sticky;left:0;text-align:left;background:var(--bg);z-index:1;font-family:Inter,sans-serif;font-weight:600;border-right:1px solid var(--line)}
+.st th:first-child{z-index:3;background:var(--head)}
+#body tr{cursor:pointer}
+tr.idx td,.st tr.idx td:first-child{background:var(--idx)}
+tr.idx td:first-child{color:var(--idxink)}
+td.hit{background:var(--hit);color:var(--hitink);font-weight:500}
+td.pos{color:var(--hitink);font-weight:500}
+td.neg{color:var(--neg);font-weight:500}
+td.lab,td.txt{text-align:left;font-family:Inter,sans-serif}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:10px;margin-right:3px;background:var(--hit);color:var(--hitink)}
+.tag.dn{background:var(--negbg);color:var(--neg)}
+.tag.pre{background:var(--zone);color:var(--acc)}
+.tag.idx{background:#f0b400;color:#2b1d00}
+.tag.s9u{background:#14a44d;color:#fff}
+.tag.s9d{background:#d33a2f;color:#fff}
+.tag.s9bu{background:#0b6b2c;color:#fff}.tag.s9bd{background:#8f1d16;color:#fff}
+.tag.s9p{background:#14a44d;color:#fff;outline:2px solid #f0b400}.tag.s9pd{background:#d33a2f;color:#fff;outline:2px solid #f0b400}
+.tag.trap{background:#3a2a00;color:#ffe066}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.chips button{min-height:36px;min-width:58px;padding:0 8px;font:500 13px Roboto,sans-serif;border-radius:6px}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.chips .wd{min-width:96px;font-family:Inter,sans-serif}
+.chips .cl{flex-basis:100%;font:600 12px Inter,sans-serif;color:var(--mut);margin:4px 0 0}
+.chips .c5{border-style:dashed;background:light-dark(#e6f0fa,#1b2633)}
+.chips .c5[aria-pressed=true]{background:var(--blue)}
+td small.tf{font:500 10px Inter,sans-serif;color:var(--mut);margin-left:3px}
+.cap{font:600 14px Inter,sans-serif;margin:0 0 6px;color:var(--ink)}
+.cap span{font-family:Roboto,sans-serif}
+.exfig{margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.exchart{width:100%;height:auto;display:block;color:var(--ink)}.exl{font:11px Roboto,sans-serif;fill:currentColor}.exfig figcaption{font-size:12px;color:var(--mut);margin-top:6px}.prose .n{font-family:Roboto,sans-serif;font-weight:600}
+.prose h3.pt{color:#d33a2f;text-decoration:underline;text-decoration-color:light-dark(#000,#e9eaec);text-decoration-thickness:2px;text-underline-offset:4px}
+.prose h4.exh{font:600 15px Inter,sans-serif;margin:14px 0 6px}
+td.sz0{color:var(--hitink);font-weight:600}td.sz2{color:var(--mut)}
+.notes{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+.notes p{margin:4px 0}
+.msg{font-size:13px;color:var(--mut);padding:20px 4px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.kp div{background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;color:var(--mut)}
+.kp b{display:block;font-size:22px;font-weight:700;color:var(--ink);line-height:1.15}
+h2{font:700 20px/1.2 "Space Grotesk",sans-serif;margin:16px 0 6px}
+h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
+.prose{max-width:760px;font-size:15px}
+.prose p,.prose li{margin:6px 0}
+.prose ul{padding-left:20px}
+.barrow{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.barrow .tr{height:14px;background:var(--zone);border-radius:3px;overflow:hidden}
+.barrow .fl{height:100%;background:var(--blue)}
+#sheet{position:fixed;inset:0;z-index:20;background:rgba(5,8,20,.45);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#sheet .box{background:var(--bg);width:100%;max-width:760px;max-height:88vh;overflow:auto;border-radius:12px 12px 0 0;padding:12px 14px 20px}
+#sheet .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#sheet h2{margin:0}
+#sheet .meta{font-size:13px;color:var(--mut);margin:2px 0 8px}
+#sheet .kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+#sheet .kpi div{background:var(--zone);border-radius:6px;padding:6px 8px;font-size:12px;color:var(--mut)}
+#sheet .kpi b{display:block;font:700 17px Roboto,sans-serif;color:var(--ink)}
+#chart{width:100%;height:230px;display:block}
+#chart text{font:11px Roboto,sans-serif;fill:var(--mut)}
+#sheet td:first-child,#sheet th:first-child{text-align:left}
+#sheet th{position:static;cursor:default}
+.legend{font-size:11.5px;color:var(--mut);margin:2px 0 6px}
+@media(prefers-reduced-motion:no-preference){#sheet .box{animation:up .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}}
+@media print{.no-print,nav{display:none!important}body{padding:0;background:#fff;color:#000}header{background:#fff;color:#000;padding:0 0 6px}.wrap{max-height:none;overflow:visible;border:0}th,.st td:first-child,.st th:first-child{position:static}table{font-size:8.5px}td.hit{background:#e6f6ea!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TPS breakout scanner (INDEX, F&amp;O Stocks and Commodity)</h1>
+  <p class="by">Developed by - Suman Kumar</p>
+</header>
+<nav aria-label="Pages">
+  <a href="#home" data-pg="home">Home</a>
+  <a href="#options" data-pg="options">Options</a>
+  <a href="#backtest" data-pg="backtest">Backtest</a>
+  <a href="#how-to-use" data-pg="how-to-use">How to use</a>
+</nav>
+<main>
+<div class="dates"><span class="date" id="dlabel">Loading…</span></div>
+
+<!-- ================= HOME ================= -->
+<section id="pg-home">
+  <div class="pick no-print">
+    <button type="button" id="dprev" aria-label="Previous day">◀</button>
+    <label>Date<select id="dt"></select></label>
+    <button type="button" id="dnext" aria-label="Next day">▶</button>
+  </div>
+  <div class="chips no-print" id="chips" role="group" aria-label="Candle time"></div>
+
+  <details class="set no-print" id="setupbox" open>
+    <summary>Setup <span id="sumtxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
+    <div class="grid">
+      <fieldset>
+        <legend>Setup</legend>
+        <div class="row2">
+          <label>Show<select id="mode">
+            <option value="pb">Pre-breakout (N-1) + breakout (N)</option>
+            <option value="s9">S9 candle at N</option>
+            <option value="s9b">S9 BREAKOUT at N</option>
+            <option value="s9p">S9 PERFECT at N</option>
+            <option value="pre">Pre-breakout now (watch list)</option>
+            <option value="bo">Breakout only</option>
+            <option value="all">All stocks</option>
+          </select></label>
+          <label>Side<select id="side">
+            <option value="both">Both, up and down</option>
+            <option value="up">Up only (bullish)</option>
+            <option value="dn">Down only (bearish)</option>
+          </select></label>
+        </div>
+        <p class="sub">Pre-breakout needs (at N-1)</p>
+        <div class="must">
+          <label><input type="checkbox" id="p_s5">5M squeeze</label>
+          <label><input type="checkbox" id="p_f5">5M flat</label>
+          <label><input type="checkbox" id="p_s15" checked>15M squeeze</label>
+          <label><input type="checkbox" id="p_f15" checked>15M flat</label>
+          <label><input type="checkbox" id="p_s1h">1H squeeze</label>
+          <label><input type="checkbox" id="p_f1h">1H flat</label>
+        </div>
+        <p class="sub">Also needed at candle N</p>
+        <div class="must">
+          <label><input type="checkbox" id="m_s9">S9</label>
+          <label><input type="checkbox" id="m_s9b">S9 BREAKOUT</label>
+          <label><input type="checkbox" id="m_s9p">S9 PERFECT</label>
+        </div>
+        <div class="btns"><button type="button" id="reset">Reset to default</button></div>
+      </fieldset>
+    </div>
+  </details>
+  <details class="set no-print" id="setbox" open>
+    <summary>Settings and filters <span id="settxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
+    <div class="grid">
+      <fieldset>
+        <legend>5M</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r5" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l5" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f5" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n5" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps5" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>15M</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r15" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l15" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f15" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n15" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps15" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>1H</legend>
+        <div class="row2">
+          <label>Squeeze ratio<input type="number" id="r1h" value="0.7" step="0.05" min="0.1" max="1.5" inputmode="decimal"></label>
+          <label>Squeeze lookback<input type="number" id="l1h" value="20" step="1" min="5" max="50" inputmode="numeric"></label>
+          <label>Flat % below<input type="number" id="f1h" value="0.2" step="0.05" min="0.01" max="5" inputmode="decimal"></label>
+          <label>Flat candles<input type="number" id="n1h" value="8" step="1" min="2" max="30" inputmode="numeric"></label>
+          <label>Max PP-SMA distance %<input type="number" id="pps1h" value="" placeholder="off" step="0.05" min="0" max="10" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Filter</legend>
+        <p class="sub" style="margin-top:0">Gap filter</p>
+        <div class="row2">
+          <label class="must" style="align-self:end"><span style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:22px;padding:0 12px;min-height:44px;color:var(--ink);font-size:14px;background:var(--bg)"><input type="checkbox" id="g_on">Hide gap up / down</span></label>
+          <label>Gap % above<input type="number" id="gmax" value="1" step="0.1" min="0" max="20" inputmode="decimal"></label>
+        </div>
+      </fieldset>
+    </div>
+  </details>
+
+  <div class="bar no-print">
+    <input type="search" id="q" placeholder="Search symbol" autocomplete="off" aria-label="Search symbol">
+    <button type="button" id="gcols" aria-pressed="false">Show 5M–1H columns</button>
+    <span class="count"><b id="cnt">0</b> / <span id="tot">0</span></span>
+  </div>
+  <div class="sum" id="sum"></div>
+  <div class="cap" id="cap"></div>
+  <div class="wrap">
+    <table id="tbl" class="st">
+      <thead><tr id="hdr"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+    <div id="msg" class="msg">Loading data for NIFTY, BANKNIFTY, SENSEX and 218 stocks…</div>
+  </div>
+
+  <p class="notes">Scan signals only, not a buy or sell call. Details on the How to use page.</p>
+</section>
+
+<!-- ================= OPTIONS ================= -->
+<section id="pg-options" hidden>
+  <h2>Option side for today's signals</h2>
+  <p class="hint">Uses the date, candle and setup chosen on Home. Up signals map to CE, down signals to PE. Strike = nearest round strike to the price (approx, check the option chain for real strikes). Premiums are not available here.</p>
+  <div class="sum" id="opsum"></div>
+  <div class="wrap"><table id="optbl" class="st"><thead><tr>
+    <th>Symbol</th><th>Signal</th><th>Time</th><th>Price</th><th>Side</th><th>ATM strike<small>approx</small></th><th>PP</th><th>Target level<small>R3 for CE, S3 for PE</small></th><th>Level %<small>from price</small></th><th>Stop ref<small>other band</small></th>
+  </tr></thead><tbody id="opbody"></tbody></table><div id="opmsg" class="msg"></div></div>
+  <p class="notes">S3 = L − 2 × (H − PP) from the previous session. Stop ref = the opposite Bollinger band at candle N (lower band for CE, upper band for PE), only as a reference line. Levels only, not a trade call.</p>
+</section>
+
+<!-- ================= BACKTEST ================= -->
+<section id="pg-backtest" hidden>
+  <h2>Backtest</h2>
+  <p class="hint">Runs the Home settings (setup, side, ticks, limits) on every session in the range, taking each symbol's first signal of the day. Entry = close of the signal candle, exit = the day's last close. No brokerage or slippage.</p>
+  <div class="row2 no-print" style="max-width:560px">
+    <label>From<select id="bfrom"></select></label>
+    <label>To<select id="bto"></select></label>
+  </div>
+  <div class="btns no-print"><button type="button" class="main" id="brun">Run backtest</button><span id="bprog" class="hint" style="align-self:center"></span></div>
+  <div id="bout"></div>
+</section>
+
+<!-- ================= HOW TO USE ================= -->
+<section id="pg-how-to-use" hidden>
+  <div class="prose">
+    <h2>How to use</h2>
+    <h3 class="pt">1. Date and candle</h3>
+    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are two rows of time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. <b>Whole day</b> shows each stock's first signal candle of the day, checking both 5-min and 15-min candles from 09:20 to 10:00 and every 15-min candle after that. A row from a 5-min candle shows "5m" next to its time. 5-min data covers only about the last 20 trading days. The results line above the table shows which date and candle you are looking at.</p>
+    <h3 class="pt">2. Setup</h3>
+    <ul>
+      <li><b>Pre-breakout (N-1) + breakout (N):</b> the ticked conditions must pass at candle N-1 (default 15M squeeze + 15M flat), and candle N must close outside the Bollinger band. An up breakout counts only on a green candle (close above open), a down breakout only on a red candle.</li>
+      <li><b>On a 5-min candle:</b> S9, breakout and squeeze/flat use that 5-min candle and the 5-min Bollinger band. 15M and 1H values come from the candle running at that time. VWAP comes from 5-min candles.</li>
+      <li><b>S9 candle:</b> the range of the 15-min (or 5-min) candle, wicks included, holds both the 20 SMA and PP. A green candle closing above VWAP is a bullish S9; a red candle closing below VWAP is a bearish S9.</li>
+      <li><b>S9 BREAKOUT:</b> all S9 conditions, plus a close above the upper band (bullish) or below the lower band (bearish).</li>
+      <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes below R3 when bullish, or above S3 when bearish.</li>
+      <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9 formed on the opposite side.</li>
+      <li><b>Side:</b> both, bullish only or bearish only.</li>
+      <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to add it to the Show choice.</li>
+    </ul>
+    <h3 class="pt">3. Settings and filters</h3>
+    <p>Home has two separate boxes: <b>Setup</b> (Show, Side, pre-breakout and candle N conditions) and <b>Settings and filters</b> (5M, 15M, 1H values and the gap filter). Each has its own Hide/Show. 5M, 15M and 1H each have their own squeeze ratio, lookback, flat % and flat candles. A ratio of 0.7 means squeeze when the band width is below 70% of its average. Max PP-SMA distance %: leave it blank to switch it off; type a value to keep only stocks whose PP is that close to the 20 SMA of that timeframe. <b>Gap filter:</b> tick "Hide gap up / down" to remove stocks that opened more than the given % above or below the previous close.</p>
+    <h4 class="exh">Example: NHPC on 22 Dec 2026</h4>
+    <p>This is a real signal from the page, using the default Setup and Settings. Pick 22 Dec 2026 and tap the 15-min box <b>11:00</b> to see it.</p>
+    <figure class="exfig"><svg viewBox="0 0 640 260" class="exchart" role="img" aria-label="NHPC 15-minute chart on 22 Dec 2026 with Bollinger bands and PP line"><rect x="120.0" y="10" width="22.8" height="226" fill="#5b626c" opacity=".16"/><text x="131.4" y="20" text-anchor="middle" class="exl">N-1</text><rect x="142.8" y="10" width="22.8" height="226" fill="#1a9e4b" opacity=".16"/><text x="154.2" y="20" text-anchor="middle" class="exl">N</text><polyline points="17.4,182.4 40.2,173.9 63.0,170.7 85.8,167.5 108.6,167.5 131.4,166.4 154.2,160.0 177.0,153.5 199.8,146.0 222.6,120.3 245.4,112.8 268.2,109.6 291.0,109.6 313.8,109.6 336.6,107.5 359.4,107.5 382.2,98.9 405.0,94.6 427.8,85.0 450.6,80.7 473.4,76.4 496.2,70.0 519.0,62.5 541.8,42.1 564.6,32.5" fill="none" stroke="#8a93a8" stroke-width="1"/><polyline points="17.4,198.5 40.2,197.4 63.0,195.3 85.8,194.2 108.6,192.1 131.4,191.0 154.2,188.9 177.0,186.7 199.8,183.5 222.6,177.1 245.4,173.9 268.2,171.7 291.0,170.7 313.8,169.6 336.6,167.5 359.4,166.4 382.2,161.0 405.0,157.8 427.8,151.4 450.6,147.1 473.4,141.7 496.2,138.5 519.0,133.2 541.8,125.7 564.6,118.2" fill="none" stroke="#8a93a8" stroke-width="1.6"/><polyline points="17.4,214.6 40.2,219.9 63.0,221.0 85.8,219.9 108.6,217.8 131.4,215.6 154.2,217.8 177.0,221.0 199.8,221.0 222.6,234.9 245.4,236.0 268.2,233.9 291.0,232.8 313.8,229.6 336.6,228.5 359.4,225.3 382.2,223.1 405.0,221.0 427.8,217.8 450.6,213.5 473.4,207.1 496.2,206.0 519.0,204.9 541.8,209.2 564.6,204.9" fill="none" stroke="#8a93a8" stroke-width="1"/><line x1="6" x2="576" y1="164.2" y2="164.2" stroke="currentColor" stroke-dasharray="4 3" opacity=".7"/><text x="580" y="168.2" class="exl">PP 75.76</text><line x1="17.4" x2="17.4" y1="143.9" y2="207.1" stroke="#d33a2f"/><rect x="10.3" y="189.9" width="14.1" height="9.6" fill="#d33a2f"/><line x1="40.2" x2="40.2" y1="155.7" y2="215.6" stroke="#1a9e4b"/><rect x="33.1" y="160.0" width="14.1" height="39.6" fill="#1a9e4b"/><line x1="63.0" x2="63.0" y1="145.0" y2="174.9" stroke="#d33a2f"/><rect x="55.9" y="160.0" width="14.1" height="10.7" fill="#d33a2f"/><line x1="85.8" x2="85.8" y1="162.1" y2="180.3" stroke="#d33a2f"/><rect x="78.7" y="170.7" width="14.1" height="4.3" fill="#d33a2f"/><line x1="108.6" x2="108.6" y1="167.5" y2="197.4" stroke="#d33a2f"/><rect x="101.5" y="170.7" width="14.1" height="16.1" fill="#d33a2f"/><line x1="131.4" x2="131.4" y1="176.0" y2="192.1" stroke="#1a9e4b"/><rect x="124.3" y="181.4" width="14.1" height="4.3" fill="#1a9e4b"/><line x1="154.2" x2="154.2" y1="147.1" y2="189.9" stroke="#1a9e4b"/><rect x="147.1" y="152.5" width="14.1" height="28.9" fill="#1a9e4b"/><line x1="177.0" x2="177.0" y1="127.8" y2="165.3" stroke="#d33a2f"/><rect x="169.9" y="148.2" width="14.1" height="2.1" fill="#d33a2f"/><line x1="199.8" x2="199.8" y1="127.8" y2="158.9" stroke="#d33a2f"/><rect x="192.7" y="138.5" width="14.1" height="4.3" fill="#d33a2f"/><line x1="222.6" x2="222.6" y1="80.7" y2="143.9" stroke="#1a9e4b"/><rect x="215.5" y="80.7" width="14.1" height="58.9" fill="#1a9e4b"/><line x1="245.4" x2="245.4" y1="71.1" y2="123.5" stroke="#d33a2f"/><rect x="238.3" y="87.1" width="14.1" height="35.3" fill="#d33a2f"/><line x1="268.2" x2="268.2" y1="119.3" y2="158.9" stroke="#d33a2f"/><rect x="261.1" y="122.5" width="14.1" height="27.8" fill="#d33a2f"/><line x1="291.0" x2="291.0" y1="142.8" y2="177.1" stroke="#d33a2f"/><rect x="283.9" y="155.7" width="14.1" height="13.9" fill="#d33a2f"/><line x1="313.8" x2="313.8" y1="154.6" y2="179.2" stroke="#1a9e4b"/><rect x="306.7" y="166.4" width="14.1" height="4.3" fill="#1a9e4b"/><line x1="336.6" x2="336.6" y1="139.6" y2="171.7" stroke="#1a9e4b"/><rect x="329.5" y="147.1" width="14.1" height="23.6" fill="#1a9e4b"/><line x1="359.4" x2="359.4" y1="142.8" y2="172.8" stroke="#d33a2f"/><rect x="352.3" y="147.1" width="14.1" height="21.4" fill="#d33a2f"/><line x1="382.2" x2="382.2" y1="103.2" y2="176.0" stroke="#1a9e4b"/><rect x="375.1" y="105.3" width="14.1" height="63.2" fill="#1a9e4b"/><line x1="405.0" x2="405.0" y1="102.1" y2="148.2" stroke="#d33a2f"/><rect x="397.9" y="105.3" width="14.1" height="17.1" fill="#d33a2f"/><line x1="427.8" x2="427.8" y1="61.4" y2="131.0" stroke="#1a9e4b"/><rect x="420.7" y="82.8" width="14.1" height="39.6" fill="#1a9e4b"/><line x1="450.6" x2="450.6" y1="65.7" y2="100.0" stroke="#d33a2f"/><rect x="443.5" y="74.3" width="14.1" height="25.7" fill="#d33a2f"/><line x1="473.4" x2="473.4" y1="94.6" y2="112.8" stroke="#1a9e4b"/><rect x="466.3" y="95.7" width="14.1" height="4.3" fill="#1a9e4b"/><line x1="496.2" x2="496.2" y1="79.6" y2="94.6" stroke="#1a9e4b"/><rect x="489.1" y="94.6" width="14.1" height="1.0" fill="#1a9e4b"/><line x1="519.0" x2="519.0" y1="77.5" y2="100.0" stroke="#1a9e4b"/><rect x="511.9" y="79.6" width="14.1" height="15.0" fill="#1a9e4b"/><line x1="541.8" x2="541.8" y1="11.1" y2="79.6" stroke="#1a9e4b"/><rect x="534.7" y="19.6" width="14.1" height="60.0" fill="#1a9e4b"/><line x1="564.6" x2="564.6" y1="10.0" y2="46.4" stroke="#d33a2f"/><rect x="557.5" y="18.6" width="14.1" height="22.5" fill="#d33a2f"/><text x="17.4" y="254" text-anchor="middle" class="exl">09:30</text><text x="154.2" y="254" text-anchor="middle" class="exl">11:00</text><text x="291.0" y="254" text-anchor="middle" class="exl">12:30</text><text x="427.8" y="254" text-anchor="middle" class="exl">14:00</text><text x="564.6" y="254" text-anchor="middle" class="exl">15:30</text><text x="580" y="36.5" class="exl">Upper</text><text x="580" y="122.2" class="exl">SMA 20</text><text x="580" y="208.9" class="exl">Lower</text></svg><figcaption>NHPC, 15-min candles, 22 Dec 2026. Grey lines are the Bollinger bands (20, 2), dashed line is PP. N-1 = 10:45 candle, N = 11:00 candle.</figcaption></figure>
+    <p><b>Step 1, PP and R3 (from the previous session).</b> On 21 Dec NHPC had high 76.68, low 74.95, close 75.64. So PP = (76.68 + 74.95 + 75.64) / 3 = <span class="n">75.76</span>, R3 = <span class="n">78.29</span>, S3 = <span class="n">73.10</span>. R3-PP % = <span class="n">3.35</span>.</p>
+    <p><b>Step 2, Settings and filters, checked at candle N-1 (10:45).</b></p>
+    <p><b>Flatness</b> means the three Bollinger bands run almost straight. The scanner looks at the last 8 candles up to N-1 and measures how much each band moved, as % of its level. The biggest of the three must be under "Flat % below" (0.2).</p>
+    <figure class="exfig"><svg viewBox="0 0 640 250" class="exchart" role="img" aria-label="NHPC 15-minute candles with Bollinger bands, the 8 flat candles and candles N-1 and N marked"><rect x="368.6" y="24" width="161.1" height="204" fill="#e07b00" opacity=".13"/><text x="449.1" y="36" text-anchor="middle" class="exl">Flat: 8 candles, bands move under 0.2%</text><rect x="509.6" y="24" width="20.1" height="204" fill="#5b626c" opacity=".2"/><text x="519.6" y="224" text-anchor="middle" class="exl">N-1</text><rect x="529.7" y="24" width="20.1" height="204" fill="#1a9e4b" opacity=".2"/><text x="539.8" y="224" text-anchor="middle" class="exl">N</text><polyline points="16.1,24.0 36.2,24.1 56.4,24.2 76.5,24.7 96.6,25.1 116.8,26.8 136.9,28.7 157.1,34.0 177.2,39.9 197.4,50.0 217.5,63.0 237.6,76.4 257.8,90.9 277.9,110.7 298.1,143.2 318.2,146.2 338.4,150.4 358.5,152.3 378.6,152.2 398.8,153.2 418.9,153.3 439.1,148.1 459.2,145.5 479.4,144.1 499.5,144.0 519.6,143.3 539.8,138.8 559.9,134.7" fill="none" stroke="#8a93a8" stroke-width="1.2"/><polyline points="16.1,104.6 36.2,107.7 56.4,111.5 76.5,115.3 96.6,118.7 116.8,122.1 136.9,125.3 157.1,129.2 177.2,133.7 197.4,139.0 217.5,143.9 237.6,148.7 257.8,153.1 277.9,158.0 298.1,162.6 318.2,163.6 338.4,162.2 358.5,162.7 378.6,162.9 398.8,163.3 418.9,163.4 439.1,162.5 459.2,161.4 479.4,160.3 499.5,159.5 519.6,158.9 539.8,157.3 559.9,156.0" fill="none" stroke="#8a93a8" stroke-width="1.6"/><polyline points="16.1,185.2 36.2,191.3 56.4,198.8 76.5,205.9 96.6,212.2 116.8,217.3 136.9,221.9 157.1,224.5 177.2,227.4 197.4,228.0 217.5,224.9 237.6,220.9 257.8,215.3 277.9,205.3 298.1,182.0 318.2,181.0 338.4,174.0 358.5,173.1 378.6,173.6 398.8,173.4 418.9,173.5 439.1,177.0 459.2,177.2 479.4,176.5 499.5,175.1 519.6,174.4 539.8,175.8 559.9,177.3" fill="none" stroke="#8a93a8" stroke-width="1.2"/><line x1="16.1" x2="16.1" y1="148.5" y2="167.3" stroke="#d33a2f"/><rect x="10.0" y="155.2" width="12.1" height="6.7" fill="#d33a2f"/><line x1="36.2" x2="36.2" y1="151.2" y2="161.3" stroke="#1a9e4b"/><rect x="30.2" y="156.6" width="12.1" height="4.7" fill="#1a9e4b"/><line x1="56.4" x2="56.4" y1="154.6" y2="172.7" stroke="#d33a2f"/><rect x="50.3" y="156.6" width="12.1" height="12.1" fill="#d33a2f"/><line x1="76.5" x2="76.5" y1="157.9" y2="171.4" stroke="#d33a2f"/><rect x="70.5" y="167.3" width="12.1" height="3.4" fill="#d33a2f"/><line x1="96.6" x2="96.6" y1="165.3" y2="175.4" stroke="#1a9e4b"/><rect x="90.6" y="170.7" width="12.1" height="1.0" fill="#1a9e4b"/><line x1="116.8" x2="116.8" y1="157.9" y2="170.7" stroke="#1a9e4b"/><rect x="110.7" y="166.0" width="12.1" height="2.0" fill="#1a9e4b"/><line x1="136.9" x2="136.9" y1="160.6" y2="170.0" stroke="#1a9e4b"/><rect x="130.9" y="166.0" width="12.1" height="1.0" fill="#1a9e4b"/><line x1="157.1" x2="157.1" y1="158.6" y2="170.0" stroke="#1a9e4b"/><rect x="151.0" y="158.6" width="12.1" height="7.4" fill="#1a9e4b"/><line x1="177.2" x2="177.2" y1="159.3" y2="170.0" stroke="#d33a2f"/><rect x="171.2" y="162.0" width="12.1" height="6.1" fill="#d33a2f"/><line x1="197.4" x2="197.4" y1="161.3" y2="169.4" stroke="#d33a2f"/><rect x="191.3" y="168.0" width="12.1" height="1.3" fill="#d33a2f"/><line x1="217.5" x2="217.5" y1="155.9" y2="169.4" stroke="#1a9e4b"/><rect x="211.5" y="155.9" width="12.1" height="10.8" fill="#1a9e4b"/><line x1="237.6" x2="237.6" y1="155.9" y2="162.6" stroke="#d33a2f"/><rect x="231.6" y="155.9" width="12.1" height="2.7" fill="#d33a2f"/><line x1="257.8" x2="257.8" y1="154.6" y2="159.9" stroke="#1a9e4b"/><rect x="251.7" y="157.3" width="12.1" height="2.0" fill="#1a9e4b"/><line x1="277.9" x2="277.9" y1="156.6" y2="168.7" stroke="#d33a2f"/><rect x="271.9" y="157.9" width="12.1" height="4.7" fill="#d33a2f"/><line x1="298.1" x2="298.1" y1="153.9" y2="165.3" stroke="#1a9e4b"/><rect x="292.0" y="155.9" width="12.1" height="6.7" fill="#1a9e4b"/><line x1="318.2" x2="318.2" y1="153.9" y2="164.0" stroke="#d33a2f"/><rect x="312.2" y="157.9" width="12.1" height="5.4" fill="#d33a2f"/><line x1="338.4" x2="338.4" y1="151.9" y2="164.7" stroke="#d33a2f"/><rect x="332.3" y="163.3" width="12.1" height="1.3" fill="#d33a2f"/><line x1="358.5" x2="358.5" y1="155.9" y2="166.0" stroke="#1a9e4b"/><rect x="352.5" y="158.6" width="12.1" height="4.0" fill="#1a9e4b"/><line x1="378.6" x2="378.6" y1="152.5" y2="170.0" stroke="#d33a2f"/><rect x="372.6" y="158.6" width="12.1" height="10.8" fill="#d33a2f"/><line x1="398.8" x2="398.8" y1="162.0" y2="173.4" stroke="#1a9e4b"/><rect x="392.7" y="163.3" width="12.1" height="6.1" fill="#1a9e4b"/><line x1="418.9" x2="418.9" y1="129.0" y2="168.7" stroke="#d33a2f"/><rect x="412.9" y="157.9" width="12.1" height="6.1" fill="#d33a2f"/><line x1="439.1" x2="439.1" y1="136.4" y2="174.1" stroke="#1a9e4b"/><rect x="433.0" y="139.1" width="12.1" height="24.9" fill="#1a9e4b"/><line x1="459.2" x2="459.2" y1="129.7" y2="148.5" stroke="#d33a2f"/><rect x="453.2" y="139.1" width="12.1" height="6.7" fill="#d33a2f"/><line x1="479.4" x2="479.4" y1="140.4" y2="151.9" stroke="#d33a2f"/><rect x="473.3" y="145.8" width="12.1" height="2.7" fill="#d33a2f"/><line x1="499.5" x2="499.5" y1="143.8" y2="162.6" stroke="#d33a2f"/><rect x="493.5" y="145.8" width="12.1" height="10.1" fill="#d33a2f"/><line x1="519.6" x2="519.6" y1="149.2" y2="159.3" stroke="#1a9e4b"/><rect x="513.6" y="152.5" width="12.1" height="2.7" fill="#1a9e4b"/><line x1="539.8" x2="539.8" y1="131.0" y2="157.9" stroke="#1a9e4b"/><rect x="533.7" y="134.4" width="12.1" height="18.2" fill="#1a9e4b"/><line x1="559.9" x2="559.9" y1="118.9" y2="142.4" stroke="#d33a2f"/><rect x="553.9" y="131.7" width="12.1" height="1.3" fill="#d33a2f"/><line x1="537.8" x2="537.8" y1="143.3" y2="174.4" stroke="#d33a2f" stroke-width="1.6"/><text x="574" y="139.3" class="exl" style="fill:#d33a2f">Narrow</text><text x="574" y="152.3" class="exl">bands =</text><text x="574" y="165.3" class="exl">squeeze</text><text x="76.5" y="244" text-anchor="middle" class="exl">11:30</text><text x="237.6" y="244" text-anchor="middle" class="exl">13:30</text><text x="398.8" y="244" text-anchor="middle" class="exl">15:30</text><text x="418.9" y="244" text-anchor="middle" class="exl">09:30</text><line x1="408.9" x2="408.9" y1="8" y2="230" stroke="currentColor" opacity=".35"/><text x="404.9" y="18" text-anchor="end" class="exl">21 Dec</text><text x="412.9" y="18" class="exl">22 Dec</text><text x="559.9" y="244" text-anchor="middle" class="exl">11:15</text></svg><figcaption>Orange area: the 8 flat candles (21 Dec 15:15 to 22 Dec 10:45). Upper band moved 0.196%, middle 0.089%, lower 0.075%, all under 0.2%. Red bar at N-1: the gap between the bands is narrow, which is the squeeze.</figcaption></figure>
+    <p><b>Squeeze</b> means the bands are much narrower than usual. Band width = (upper − lower) / middle × 100. The scanner compares the width at N-1 with the average width of the last 20 candles. Squeeze % = (1 − width / average) × 100. With ratio 0.7 the width must sit below the red 70% line, which is the same as Squeeze % above 30.</p>
+    <figure class="exfig"><svg viewBox="0 0 640 200" class="exchart" role="img" aria-label="NHPC band width per candle against its 20-candle average and the 70 percent line"><rect x="509.6" y="24" width="20.1" height="154" fill="#5b626c" opacity=".2"/><text x="519.6" y="174" text-anchor="middle" class="exl">N-1</text><polyline points="16.1,120.7 36.2,116.6 56.4,112.1 76.5,107.3 96.6,102.5 116.8,97.4 136.9,92.4 157.1,87.3 177.2,82.3 197.4,77.7 217.5,73.8 237.6,70.5 257.8,68.0 277.9,66.5 298.1,67.2 318.2,68.8 338.4,72.4 358.5,76.4 378.6,80.9 398.8,85.8 418.9,91.0 439.1,96.0 459.2,101.3 479.4,106.8 499.5,112.5 519.6,118.4 539.8,124.1 559.9,129.6" fill="none" stroke="currentColor" stroke-dasharray="5 3" opacity=".7"/><polyline points="16.1,137.9 36.2,135.0 56.4,131.9 76.5,128.5 96.6,125.1 116.8,121.6 136.9,118.1 157.1,114.5 177.2,111.0 197.4,107.8 217.5,105.0 237.6,102.7 257.8,101.0 277.9,100.0 298.1,100.4 318.2,101.5 338.4,104.1 358.5,106.9 378.6,110.1 398.8,113.4 418.9,117.1 439.1,120.6 459.2,124.3 479.4,128.1 499.5,132.1 519.6,136.3 539.8,140.3 559.9,144.1" fill="none" stroke="#d33a2f" stroke-dasharray="2 3" stroke-width="1.4"/><polyline points="16.1,59.4 36.2,55.0 56.4,49.5 76.5,44.5 96.6,40.1 116.8,37.5 136.9,35.4 157.1,37.2 177.2,39.3 197.4,46.3 217.5,58.0 237.6,70.8 257.8,85.7 277.9,107.7 298.1,149.1 318.2,152.1 338.4,160.4 358.5,162.6 378.6,162.1 398.8,163.0 418.9,163.0 439.1,156.6 459.2,154.4 479.4,153.9 499.5,154.9 519.6,154.9 539.8,150.6 559.9,146.4" fill="none" stroke="#1d6fb8" stroke-width="2"/><circle cx="519.6" cy="154.9" r="4" fill="#1d6fb8"/><line x1="10" x2="30" y1="10" y2="10" stroke="#1d6fb8" stroke-width="2"/><text x="34" y="14" class="exl">Band width %</text><line x1="130" x2="150" y1="10" y2="10" stroke="currentColor" stroke-dasharray="5 3"/><text x="154" y="14" class="exl">Average of last 20</text><line x1="280" x2="300" y1="10" y2="10" stroke="#d33a2f" stroke-dasharray="2 3" stroke-width="1.4"/><text x="304" y="14" class="exl">70% of average (ratio 0.7)</text><text x="511.6" y="170.9" text-anchor="end" class="exl">0.61% vs avg 1.58%</text><text x="76.5" y="194" text-anchor="middle" class="exl">11:30</text><text x="237.6" y="194" text-anchor="middle" class="exl">13:30</text><text x="398.8" y="194" text-anchor="middle" class="exl">15:30</text><text x="418.9" y="194" text-anchor="middle" class="exl">09:30</text><line x1="408.9" x2="408.9" y1="8" y2="180" stroke="currentColor" opacity=".35"/><text x="404.9" y="34" text-anchor="end" class="exl">21 Dec</text><text x="412.9" y="34" class="exl">22 Dec</text><text x="559.9" y="194" text-anchor="middle" class="exl">11:15</text></svg><figcaption>Blue line: band width at each candle. At N-1 it was 0.61%, while the 20-candle average was 1.58% and the 70% line was 1.11%. 0.61 is well below 1.11, so Squeeze % = (1 − 0.61 / 1.58) × 100 = 61.3.</figcaption></figure>
+    <ul>
+      <li><b>15M squeeze ratio 0.7, lookback 20:</b> the band width must be below 70% of its average over the last 20 candles, which means Squeeze % above 30. At 10:45 the width was 0.61% and Squeeze % was <span class="n">61.3</span>, so it passes.</li>
+      <li><b>15M flat % below 0.2, flat candles 8:</b> over the last 8 candles, each band (upper, middle, lower) moved less than 0.2%. At 10:45 the biggest move was <span class="n">0.196%</span>, so it passes.</li>
+      <li><b>For a tighter squeeze, lower the Squeeze ratio.</b> 0.7 needs Squeeze % above 30; 0.6 needs above 40; 0.5 needs above 50. NHPC (61.3) passes at 0.6 but not at 0.35 (needs above 65). A higher ratio such as 0.8 (above 20) lets looser squeezes in. A longer Squeeze lookback compares the width with a longer average.</li>
+      <li><b>For a flatter base, lower "Flat % below" or raise "Flat candles".</b> 0.15 instead of 0.2 means the bands must move less; NHPC (0.196%) would then drop out. 10 flat candles instead of 8 means the bands must stay flat for longer. A higher Flat % or fewer candles lets less flat stocks in.</li>
+      <li>Tighter settings give fewer stocks; looser settings give more.</li>
+      <li><b>5M and 1H boxes:</b> they are only used when you tick 5M or 1H squeeze/flat in Setup. The default uses 15M only.</li>
+      <li><b>Max PP-SMA distance % (blank = off):</b> at 11:00 PP was 75.76 and the 15M 20 SMA was 75.53, a distance of <span class="n">0.30%</span>. If you type 0.3 NHPC stays; if you type 0.2 it is hidden.</li>
+      <li><b>Gap filter:</b> NHPC opened at 75.52 against the 21 Dec close of 75.64, a gap of <span class="n">-0.16%</span>. With "Hide gap up / down" ticked and 1%, it still shows.</li>
+    </ul>
+    <p><b>Step 3, Setup, checked at candle N (11:00).</b></p>
+    <ul>
+      <li><b>Show = Pre-breakout (N-1) + breakout (N):</b> the ticked pre-breakout boxes (15M squeeze + 15M flat) must pass at N-1, and candle N must break out. Both happened.</li>
+      <li><b>Breakout up:</b> the 11:00 candle opened 75.60 and closed 75.87, so it is green, and the close is above the upper band (75.80). Label: BO ↑ and PRE.</li>
+      <li><b>Side = Both:</b> up and down signals both show. "Down only" would hide NHPC.</li>
+      <li><b>S9:</b> the 11:00 candle ran from 75.52 to 75.92, so its range holds the 20 SMA (75.53) and PP (75.76). It is green and closed above VWAP (75.66). That makes it a bullish S9.</li>
+      <li><b>S9 BREAKOUT:</b> it is an S9 and it also closed above the upper band.</li>
+      <li><b>S9 PERFECT:</b> it is an S9 BREAKOUT and it closed below R3 (78.29). Ticking "S9 PERFECT" under "Also needed at candle N" keeps NHPC in the list.</li>
+      <li><b>S9 TRAP:</b> earlier that day the 09:30 candle was a bearish S9 (red, holding SMA and PP, close below VWAP). A later bullish S9 is on the opposite side, so the row also shows S9 TRAP.</li>
+    </ul>
+    <p><b>Step 4, what happened after N.</b> From the 11:00 close of 75.87 to the end of the day: Max fav <span class="n">+1.75%</span> (high 77.20), Max adv <span class="n">-0.33%</span>, End <span class="n">+1.37%</span> (close 76.91). Tap the NHPC row on Home to see every later candle.</p>
+    <h3 class="pt">4. Table</h3>
+    <ul>
+      <li>By default the list is ordered by the length of candle N (high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" to get this order back.</li>
+      <li>Tap a column name to sort low to high; tap again for high to low.</li>
+      <li>At first the table shows only Symbol, Time, Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
+      <li>Green cells pass your settings. Labels: S9 (green bullish, red bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
+      <li>Tap a row to see that day's chart and the result of every later candle.</li>
+      <li>NIFTY, BANKNIFTY and SENSEX appear on top in yellow rows.</li>
+    </ul>
+    <h3 class="pt">5. Options and Backtest</h3>
+    <p>The <b>Options</b> page shows Home's signals with CE/PE side, an approximate ATM strike and PP, R3/S3 levels. The <b>Backtest</b> page runs Home's settings over many days and gives win %, average move and results by signal time.</p>
+    <h3 class="pt">6. Data</h3>
+    <p>Data comes from Yahoo Finance. The full day is added after 4:15 PM on each trading day. On the GitHub page, during market hours, new closed candles arrive every 5 minutes from 09:20 to 10:00 and every 15 minutes after that. "Live … till HH:MM" means candles up to that time are complete.</p>
+    <h3 class="pt">7. Keep in mind</h3>
+    <ul>
+      <li>Current-month index futures data is not available on Yahoo, so only spot indices are shown for now.</li>
+      <li>Index spot has no volume, so its S9 is checked without VWAP and the label shows *.</li>
+      <li>VWAP is built from 15-min and 5-min candles, and Yahoo gives no volume for the 09:15-09:20 candle, so it can differ a little from Kite's VWAP.</li>
+      <li>These are scan signals only, not buy or sell advice.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<div id="sheet" class="no-print" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="top"><div><h2 id="shTitle"></h2><div class="meta" id="shMeta"></div></div><button type="button" id="shClose">Close</button></div>
+    <div class="kpi" id="shKpi"></div>
+    <svg id="chart" role="img" aria-label="15-min candles of the day with Bollinger Bands"></svg>
+    <div class="legend">Grey: Bollinger upper, middle (20 SMA), lower. Dashed: PP. Orange: VWAP. Blue band: candle N.</div>
+    <table><thead><tr><th>Candle</th><th>Close</th><th>Move %</th><th>Best %</th><th>Worst %</th></tr></thead><tbody id="shRows"></tbody></table>
+  </div>
+</div>
+
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const DEF={r5:0.7,l5:20,f5:0.2,n5:8,pps5:"",r15:0.7,l15:20,f15:0.2,n15:8,pps15:"",r1h:0.7,l1h:20,f1h:0.2,n1h:8,pps1h:"",gmax:1};
+const SEL={mode:"pb",side:"both"};
+const PRE=[["p_s5","S5"],["p_f5","F5"],["p_s15","S15"],["p_f15","F15"],["p_s1h","S1H"],["p_f1h","F1H"]];
+const MUST=[["m_s9","S9"],["m_s9b","S9B"],["m_s9p","S9P"]];
+const PREDEF={p_s5:false,p_f5:false,p_s15:true,p_f15:true,p_s1h:false,p_f1h:false};
+const SLOT=Array.from({length:25},(_,k)=>{const m=570+15*k;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
+const SLOT5=Array.from({length:9},(_,j)=>{const m=560+5*j;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
+const COLS=[
+  {k:"s",t:"Symbol",txt:1},
+  {k:"t",t:"Time",sub:"candle N",time:1},
+  {k:"c",t:"Price",sub:"close N",d:2},
+  {k:"r3",t:"R3-PP %",sub:"today",d:2},
+  {k:"sq5",grp:1,t:"5M",sub:"Sq %",d:1,hit:"S5"},
+  {k:"bw5",grp:1,t:"5M",sub:"BBW %",d:2},
+  {k:"fl5",grp:1,t:"5M",sub:"Flat %",d:3,hit:"F5"},
+  {k:"pps5",grp:1,t:"5M",sub:"PP-SMA %",d:3,hit:"P5"},
+  {k:"sq15",grp:1,t:"15M",sub:"Sq %",d:1,hit:"S15"},
+  {k:"bw15",grp:1,t:"15M",sub:"BBW %",d:2},
+  {k:"fl15",grp:1,t:"15M",sub:"Flat %",d:3,hit:"F15"},
+  {k:"pps15",grp:1,t:"15M",sub:"PP-SMA %",d:3,hit:"P15"},
+  {k:"sq1h",grp:1,t:"1H",sub:"Sq %",d:1,hit:"S1H"},
+  {k:"bw1h",grp:1,t:"1H",sub:"BBW %",d:2},
+  {k:"fl1h",grp:1,t:"1H",sub:"Flat %",d:3,hit:"F1H"},
+  {k:"pps1h",grp:1,t:"1H",sub:"PP-SMA %",d:3,hit:"P1H"},
+  {k:"mfe",t:"Max fav %",sub:"after N",d:2,sign:1},
+  {k:"mae",t:"Max adv %",sub:"after N",d:2,sign:1},
+  {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
+  {k:"nl",t:"Labels",lab:1}
+];
+let GCOLS=false,D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="pri",sortDir=1,D5=null,D5IDX={},TM="all";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
+const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
+const opt=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:NaN};
+function params(){return {r5:num("r5"),l5:ci("l5",5,50),f5:num("f5"),n5:ci("n5",2,30),pps5:opt("pps5"),r15:num("r15"),l15:ci("l15",5,50),f15:num("f15"),n15:ci("n15",2,30),pps15:opt("pps15"),r1h:num("r1h"),l1h:ci("l1h",5,50),f1h:num("f1h"),n1h:ci("n1h",2,30),pps1h:opt("pps1h"),gapOn:$("g_on").checked,gmax:num("gmax")}}
+function fmt(v,d){return isFinite(v)?v.toFixed(d):"—"}
+
+// ---------- data preparation ----------
+function bandsFull(C){
+  const n=C.length,up=new Float64Array(n).fill(NaN),mid=new Float64Array(n).fill(NaN),lo=new Float64Array(n).fill(NaN),bw=new Float64Array(n).fill(NaN);
+  for(let i=19;i<n;i++){
+    let s=0;for(let j=i-19;j<=i;j++)s+=C[j];
+    const m=s/20;let v=0;for(let j=i-19;j<=i;j++)v+=(C[j]-m)**2;
+    const sd=Math.sqrt(v/20);mid[i]=m;up[i]=m+2*sd;lo[i]=m-2*sd;bw[i]=(up[i]-lo[i])/m;
+  }
+  return {up,mid,lo,bw};
+}
+function prep(x){
+  const slot=new Array(ND*25).fill(null);let p=null,j=0;
+  x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=[p,j];j++});
+  const C=[],H=[],L=[],O=[],V=[],VW=[],pos=new Int32Array(ND*25).fill(-1),first=new Int32Array(ND).fill(-1),last=new Int32Array(ND).fill(-1),bslot=[];
+  const HC=[],hcnt=new Int32Array(ND*7),vs=x.vs||0;
+  for(let di=0;di<ND;di++){
+    let cur=-1,pv=0,v=0;
+    for(let k=0;k<25;k++){
+      const b=slot[di*25+k];
+      if(b){
+        const [cc,jj]=b,c=cc/100,xo=x.x[3*jj]/100;
+        const prevC=C.length?C[C.length-1]:null;
+        C.push(c);O.push(prevC===null?c+xo:prevC+xo);H.push(c+x.x[3*jj+1]/100);L.push(c-x.x[3*jj+2]/100);
+        const vol=vs&&x.vol?x.vol[jj]*vs:0;V.push(vol);
+        if(first[di]<0){first[di]=C.length-1;pv=0;v=0}
+        const tp=(H[H.length-1]+L[L.length-1]+c)/3;pv+=tp*vol;v+=vol;VW.push(v>0?pv/v:NaN);
+        bslot.push(di*25+k);cur=C.length-1;last[di]=cur;
+      }
+      pos[di*25+k]=cur;
+    }
+    for(let g=0;g<7;g++){
+      hcnt[di*7+g]=HC.length;
+      let lc=null;for(let k=g*4;k<Math.min(25,g*4+4);k++){const b=slot[di*25+k];if(b)lc=b[0]/100}
+      if(lc!==null)HC.push(lc);
+    }
+  }
+  return {s:x.n,idx:x.k==="idx",vs,d:x.d.map(r=>r&&r.map(v=>v/100)),C,H,L,O,V,VW,pos,first,last,bslot,HC,hcnt,b:bandsFull(C),c5:null};
+}
+function prep5(j){
+  D5=j.dates;D5IDX={};D5.forEach((d,i)=>D5IDX[d]=i);
+  const nd=D5.length,by={},st={};for(const S of STK)st[S.s]=S;
+  for(const x of j.s){
+    const C=[],pos=new Int32Array(nd*75).fill(-1);let p=null,cur=-1;
+    const slot=new Array(nd*75).fill(null);
+    x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=p/100});
+    for(let k=0;k<nd*75;k++){if(k%75===0)cur=-1;if(slot[k]!==null){C.push(slot[k]);cur=C.length-1}pos[k]=cur}
+    // first 9 candles of each day (09:20..10:00) with open, high, low, volume and VWAP
+    const E={},vs=st[x.n]?st[x.n].vs:0,e=x.e||[],ev=x.ev;let q=0,day=-1,pv=0,vv=0,tps=0,nt=0;
+    for(let k=0;k<nd*75;k++){
+      if(slot[k]===null||k%75>=9)continue;
+      if(3*q+2>=e.length)break;
+      const d=Math.floor(k/75);if(d!==day){day=d;pv=0;vv=0;tps=0;nt=0}
+      const c=slot[k],h=c+e[3*q+1]/100,l=c-e[3*q+2]/100,vol=ev&&vs?ev[q]*vs:0;
+      const tp=(h+l+c)/3;pv+=tp*vol;vv+=vol;tps+=tp;nt++;
+      // Yahoo gives the 09:15-09:20 candle no volume: until volume comes, average typical price stands in for VWAP; indices have no VWAP
+      E[k]={o:c+e[3*q]/100,h,l,c,v:vol,vw:vv>0?pv/vv:ev?tps/nt:NaN};q++;
+    }
+    by[x.n]={C,pos,b:bandsFull(C),E};
+  }
+  for(const S of STK)S.c5=by[S.s]||null;
+}
+
+// ---------- indicators ----------
+function stArr(b,i,L,N){
+  if(i<19+Math.max(L,N)-1)return null;
+  let avg=0;for(let j=i-L+1;j<=i;j++)avg+=b.bw[j];avg/=L;
+  let fl=0;
+  for(const a of [b.up,b.mid,b.lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=i-N+1;j<=i;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
+  return {sq:(1-b.bw[i]/avg)*100,bw:b.bw[i]*100,fl,mid:b.mid[i]};
+}
+function stH(S,di,k,L,N){
+  if(k<0){di--;k=24}
+  if(di<0)return null;
+  const i=S.pos[di*25+k];if(i<0)return null;
+  const g=Math.min(6,Math.floor(k/4)),base=S.hcnt[di*7+g],W=Math.max(L,N),T=19+W;
+  if(base+1<T)return null;
+  const t=S.HC.slice(base-T+1,base);t.push(S.C[i]);
+  const up=[],mid=[],lo=[],bw=[];
+  for(let p=19;p<T;p++){let s=0;for(let j=p-19;j<=p;j++)s+=t[j];const m=s/20;let v=0;for(let j=p-19;j<=p;j++)v+=(t[j]-m)**2;const sd=Math.sqrt(v/20);mid.push(m);up.push(m+2*sd);lo.push(m-2*sd);bw.push(4*sd/m)}
+  const n=bw.length;let avg=0;for(let j=n-L;j<n;j++)avg+=bw[j];avg/=L;
+  let fl=0;for(const a of [up,mid,lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=n-N;j<n;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
+  return {sq:(1-bw[n-1]/avg)*100,bw:bw[n-1]*100,fl,mid:mid[n-1]};
+}
+function st5(S,di,k,L,N){
+  // 5-min candle ending at the same time as 15-min candle k of day di
+  if(!S.c5||!D5)return null;
+  const d5=D5IDX[DATES[di]];if(d5===undefined)return null;
+  const i=S.c5.pos[d5*75+3*k+2];if(i<0)return null;
+  return stArr(S.c5.b,i,L,N);
+}
+// BB stats from a close series t (last value = current price)
+function stSeries(t,L,N){
+  const T=t.length,up=[],mid=[],lo=[],bw=[];
+  for(let p=19;p<T;p++){let s=0;for(let j=p-19;j<=p;j++)s+=t[j];const m=s/20;let v=0;for(let j=p-19;j<=p;j++)v+=(t[j]-m)**2;const sd=Math.sqrt(v/20);mid.push(m);up.push(m+2*sd);lo.push(m-2*sd);bw.push(4*sd/m)}
+  const n=bw.length;if(n<Math.max(L,N))return null;
+  let avg=0;for(let j=n-L;j<n;j++)avg+=bw[j];avg/=L;
+  let fl=0;for(const a of [up,mid,lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=n-N;j<n;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
+  return {sq:(1-bw[n-1]/avg)*100,bw:bw[n-1]*100,fl,mid:mid[n-1]};
+}
+// 15M state at the end of 5-min slot j (0..8): the finished 15M candle, or the running one with the 5-min close
+function st15at5(S,di,j,price,L,N){
+  const kd=Math.floor((j+1)/3);
+  if((j+1)%3===0){const i=S.pos[di*25+kd-1];if(i>=0&&S.bslot[i]===di*25+kd-1)return stArr(S.b,i,L,N)}
+  let last=kd>0?S.pos[di*25+kd-1]:-1;
+  for(let d=di-1;last<0&&d>=0;d--)last=S.last[d];
+  const T=19+Math.max(L,N);if(last<0||last-T+2<0)return null;
+  const t=S.C.slice(last-T+2,last+1);t.push(price);return stSeries(t,L,N);
+}
+// 1H state during the first hour (09:15-10:15) with the 5-min close as the running hourly close
+function stHat5(S,di,price,L,N){
+  const base=S.hcnt[di*7],T=19+Math.max(L,N);if(base+1<T)return null;
+  const t=S.HC.slice(base-T+1,base);t.push(price);return stSeries(t,L,N);
+}
+function statesAt5(S,di,j,i5,P,w5,w15,wH){
+  const c5=S.c5,price=c5.C[i5],a5=w5?stArr(c5.b,i5,P.l5,P.n5):null;
+  if(j<0){const pd=di-1;if(pd<0)return {a5,a:null,h:null};const li=S.last[pd];return {a5,a:w15&&li>=0?stArr(S.b,li,P.l15,P.n15):null,h:wH?stH(S,pd,24,P.l1h,P.n1h):null}}
+  return {a5,a:w15?st15at5(S,di,j,price,P.l15,P.n15):null,h:wH?stHat5(S,di,price,P.l1h,P.n1h):null};
+}
+function flags(a5,a,h,P){return {S5:!!a5&&a5.sq>(1-P.r5)*100,F5:!!a5&&a5.fl<P.f5,S15:!!a&&a.sq>(1-P.r15)*100,F15:!!a&&a.fl<P.f15,S1H:!!h&&h.sq>(1-P.r1h)*100,F1H:!!h&&h.fl<P.f1h}}
+const needs5=t=>t[1]==="S5"||t[1]==="F5",needs15=t=>t[1]==="S15"||t[1]==="F15",needsH=t=>t[1]==="S1H"||t[1]==="F1H";
+
+// S9 at 15-min bar i: range holds 20 SMA and PP; green above VWAP = 1, red below VWAP = -1 (no volume: VWAP check skipped)
+function s9At(S,i,pp){
+  if(!isFinite(pp))return 0;
+  const m=S.b.mid[i];
+  if(!(S.L[i]<=m&&m<=S.H[i]&&S.L[i]<=pp&&pp<=S.H[i]))return 0;
+  const c=S.C[i],vw=S.VW[i],h=isFinite(vw);
+  if(c>S.O[i]&&(!h||c>vw))return 1;
+  if(c<S.O[i]&&(!h||c<vw))return -1;
+  return 0;
+}
+// S9 on a 5-min candle (first 9 candles of the day)
+function s9At5(c5,E,i5,pp){
+  if(!isFinite(pp)||!E)return 0;const m=c5.b.mid[i5];
+  if(!(E.l<=m&&m<=E.h&&E.l<=pp&&pp<=E.h))return 0;
+  const h=isFinite(E.vw);
+  if(E.c>E.o&&(!h||E.c>E.vw))return 1;
+  if(E.c<E.o&&(!h||E.c<E.vw))return -1;
+  return 0;
+}
+// S9 TRAP: the day's first S9 (5-min 09:20-10:00 and 15-min candles, in time order) is followed,
+// up to minute `upto`, by an S9 on the other side
+function trapAt(S,di,pp,upto){
+  const ev=[];
+  if(S.c5&&D5){const d5=D5IDX[DATES[di]];if(d5!==undefined)for(let j=0;j<9;j++){const key=d5*75+j,E=S.c5.E[key];if(E)ev.push([560+5*j,1,s9At5(S.c5,E,S.c5.pos[key],pp)])}}
+  if(S.first[di]>=0)for(let i=S.first[di];i<=S.last[di];i++)ev.push([570+15*(S.bslot[i]%25),0,s9At(S,i,pp)]);
+  ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  let first=0;for(const [m,,v] of ev){if(m>upto)break;if(!v)continue;if(!first)first=v;else if(v===-first)return true}
+  return false;
+}
+function evalAt(S,di,k,P,want){
+  const i=S.pos[di*25+k];if(i<1||S.bslot[i]<di*25)return null;
+  const a=stArr(S.b,i,P.l15,P.n15);if(!a)return null;
+  const kk=S.bslot[i]%25;
+  const h=stH(S,di,kk,P.l1h,P.n1h),a5=st5(S,di,kk,P.l5,P.n5);
+  const f=flags(a5,a,h,P);
+  // breakout up = green candle closing above the upper band; down = red candle closing below the lower band
+  const b=S.b,c=S.C[i],dir=c>b.up[i]&&c>S.O[i]?1:c<b.lo[i]&&c<S.O[i]?-1:0;
+  let pre=true;
+  if(want.pre.length){
+    const ps=S.bslot[i-1],pdi=Math.floor(ps/25),pk=ps%25;
+    const fp=flags(want.pre.some(needs5)?st5(S,pdi,pk,P.l5,P.n5):null,want.pre.some(needs15)?stArr(S.b,i-1,P.l15,P.n15):null,want.pre.some(needsH)?stH(S,pdi,pk,P.l1h,P.n1h):null,P);
+    pre=want.pre.every(t=>fp[t[1]]);
+  }
+  const prev=di>0?S.d[di-1]:null;
+  let r3=NaN,pp=NaN,R3=NaN,S3=NaN,gap=NaN;
+  if(prev){const [H,Lo,C]=prev;pp=(H+Lo+C)/3;R3=H+2*(pp-Lo);S3=Lo-2*(H-pp);r3=(R3-pp)/pp*100;gap=(S.O[S.first[di]]-C)/C*100}
+  const pd=m=>isFinite(pp)&&m!==undefined&&isFinite(m)?Math.abs(pp-m)/pp*100:NaN;
+  const pps5=a5?pd(a5.mid):NaN,pps15=pd(a.mid),pps1h=h?pd(h.mid):NaN;
+  f.P5=isFinite(P.pps5)&&pps5<=P.pps5;f.P15=isFinite(P.pps15)&&pps15<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
+  const s9=s9At(S,i,pp),vw=S.VW[i],hasVW=isFinite(vw);
+  const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
+  const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
+  return {S,di,i,k:kk,tf:15,min:570+15*kk,c,o:S.O[i],hi:S.H[i],lw:S.L[i],f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+}
+// candle N = 5-min candle j (0..8 = 09:20..10:00)
+function evalAt5(S,di,j,P,want){
+  const c5=S.c5;if(!c5||!D5)return null;
+  const d5=D5IDX[DATES[di]];if(d5===undefined)return null;
+  const key=d5*75+j,E=c5.E[key];if(!E)return null;
+  const i5=c5.pos[key];if(i5<1)return null;
+  const st=statesAt5(S,di,j,i5,P,true,true,true),a5=st.a5,a=st.a,h=st.h;if(!a5||!a)return null;
+  const f=flags(a5,a,h,P);
+  const b=c5.b,c=E.c,dir=c>b.up[i5]&&c>E.o?1:c<b.lo[i5]&&c<E.o?-1:0;
+  let pre=true;
+  if(want.pre.length){
+    const s=statesAt5(S,di,j-1,i5-1,P,want.pre.some(needs5),want.pre.some(needs15),want.pre.some(needsH));
+    const fp=flags(s.a5,s.a,s.h,P);pre=want.pre.every(t=>fp[t[1]]);
+  }
+  const prev=di>0?S.d[di-1]:null;
+  let r3=NaN,pp=NaN,R3=NaN,S3=NaN,gap=NaN;
+  if(prev){const [H,Lo,C]=prev;pp=(H+Lo+C)/3;R3=H+2*(pp-Lo);S3=Lo-2*(H-pp);r3=(R3-pp)/pp*100;
+    const E0=c5.E[d5*75],op=E0?E0.o:S.first[di]>=0?S.O[S.first[di]]:NaN;gap=(op-C)/C*100}
+  const pd=m=>isFinite(pp)&&m!==undefined&&isFinite(m)?Math.abs(pp-m)/pp*100:NaN;
+  const pps5=pd(a5.mid),pps15=pd(a.mid),pps1h=h?pd(h.mid):NaN;
+  f.P5=isFinite(P.pps5)&&pps5<=P.pps5;f.P15=isFinite(P.pps15)&&pps15<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
+  const s9=s9At5(c5,E,i5,pp),vw=E.vw,hasVW=isFinite(vw);
+  const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
+  const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
+  const kk=Math.floor(j/3),ii=S.pos[di*25+kk];
+  return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,o:E.o,hi:E.h,lw:E.l,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+}
+const tlabel=e=>e.tf===5?SLOT5[e.j]:SLOT[e.k];
+function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
+function passes(e,mode,side,must,want){
+  if(mode==="pb"&&!(e.pre&&sideOk(e.dir,side)))return false;
+  if(mode==="bo"&&!sideOk(e.dir,side))return false;
+  if(mode==="s9"&&!sideOk(e.s9,side))return false;
+  if(mode==="s9b"&&!sideOk(e.s9b,side))return false;
+  if(mode==="s9p"&&!sideOk(e.s9p,side))return false;
+  if(mode==="pre"&&!(want.pre.length?want.pre.every(t=>e.f[t[1]]):true))return false;
+  for(const t of must){
+    const v=t[1]==="S9"?e.s9:t[1]==="S9B"?e.s9b:e.s9p;
+    if(!sideOk(v,side))return false;
+  }
+  const P=e.P;
+  if(isFinite(P.pps5)&&!e.f.P5)return false;
+  if(isFinite(P.pps15)&&!e.f.P15)return false;
+  if(isFinite(P.pps1h)&&!e.f.P1H)return false;
+  if(P.gapOn&&isFinite(e.gap)&&Math.abs(e.gap)>P.gmax)return false;
+  return true;
+}
+// direction used for results: breakout direction, else S9 direction
+const sigDir=(e,mode)=>mode==="s9"?(e.s9||e.dir):mode==="s9b"?(e.s9b||e.dir):mode==="s9p"?(e.s9p||e.dir):(e.dir||e.s9);
+// candles after signal candle N on the same day: [label,high,low,close]
+function laterBars(S,e){
+  const di=e.di,out=[];
+  if(e.tf===5){
+    const c5=S.c5,d5=D5IDX[DATES[di]];
+    for(let j=e.j+1;j<9;j++){const E=c5.E[d5*75+j];if(E)out.push([SLOT5[j]+" (5m)",E.h,E.l,E.c])}
+    if(S.first[di]>=0)for(let i=S.first[di];i<=S.last[di];i++){const k=S.bslot[i]%25;if(k>=3)out.push([SLOT[k],S.H[i],S.L[i],S.C[i]])}
+  }else for(let j=e.i+1;j<=S.last[di];j++)out.push([SLOT[S.bslot[j]%25],S.H[j],S.L[j],S.C[j]]);
+  return out;
+}
+function resultE(S,e,dir){
+  if(!dir)return null;const bars=laterBars(S,e);if(!bars.length)return null;
+  const c0=e.c;let mfe=-Infinity,mae=Infinity;
+  for(const [,h,l] of bars){
+    const fav=dir>0?(h-c0)/c0*100:(c0-l)/c0*100,adv=dir>0?(l-c0)/c0*100:(c0-h)/c0*100;
+    mfe=Math.max(mfe,fav);mae=Math.min(mae,adv);
+  }
+  return {mfe,mae,end:(bars[bars.length-1][3]-c0)/c0*100*dir};
+}
+function cfg(){return {P:params(),mode:$("mode").value,side:$("side").value,want:{pre:PRE.filter(t=>$(t[0]).checked)},must:MUST.filter(t=>$(t[0]).checked)}}
+// scan one day; tv = "all" or slot number
+function scanDay(di,tv,C){
+  const live=PART&&DATES[di]===PART.date,lastK=live?PART.k:24,lastJ=live?PART.k5:8;
+  const has5=!!(D5&&D5IDX[DATES[di]]!==undefined),out=[];tv=String(tv);
+  for(const S of STK){
+    let e=null;
+    const fin=x=>{if(x)x.P=C.P;return x&&passes(x,C.mode,C.side,C.must,C.want)?x:null};
+    const tryK=k=>fin(evalAt(S,di,k,C.P,C.want)),tryJ=j=>fin(evalAt5(S,di,j,C.P,C.want));
+    if(tv==="all"){
+      if(C.mode==="all")e=lastK>=0?tryK(lastK):has5&&lastJ>=0?tryJ(lastJ):null;
+      // time order: 15-min candles all day, 5-min candles 09:20..10:00 (15-min first when both end together)
+      else for(let m=560;m<=930&&!e;m+=5){
+        if(m>=570&&(m-570)%15===0){const k=(m-570)/15;if(k<=lastK){e=tryK(k);if(e&&e.k!==k)e=null}}
+        if(!e&&has5&&m<=600){const j=(m-560)/5;if(j<=lastJ)e=tryJ(j)}
+      }
+    }else if(tv[0]==="f"){const j=+tv.slice(1);if(has5&&j<=lastJ)e=tryJ(j)}
+    else if(lastK>=0)e=tryK(Math.min(+tv,lastK));
+    if(!e)continue;
+    const dir=sigDir(e,C.mode),res=resultE(S,e,dir);
+    const rg=e.hi-e.lw,r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.tf,c:e.c,cs:rg/e.c*100,wk:rg>0?(rg-Math.abs(e.c-e.o))/rg*100:0,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
+      sq5:e.a5?e.a5.sq:NaN,bw5:e.a5?e.a5.bw:NaN,fl5:e.a5?e.a5.fl:NaN,
+      sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,
+      mfe:res?res.mfe:NaN,mae:res?res.mae:NaN,end:res?res.end:NaN,tags:[]};
+    if(S.idx)r.tags.push(["INDEX","idx"]);
+    const st=e.s9nv?"*":"";
+    if(e.s9p)r.tags.push(["S9 PERFECT"+st,e.s9p>0?"s9p":"s9pd"]);
+    else if(e.s9b)r.tags.push(["S9 BREAKOUT"+st,e.s9b>0?"s9bu":"s9bd"]);
+    else if(e.s9===1)r.tags.push(["S9"+st,"s9u"]);else if(e.s9===-1)r.tags.push(["S9"+st,"s9d"]);
+    e.trap=trapAt(S,di,e.pp,tv==="all"?9999:e.min);
+    if(e.trap)r.tags.push(["S9 TRAP","trap"]);
+    if(e.dir===1)r.tags.push(["BO ↑",""]);if(e.dir===-1)r.tags.push(["BO ↓","dn"]);
+    if(e.pre&&C.want.pre.length)r.tags.push(["PRE","pre"]);
+    for(const t of ["S5","F5","S15","F15","S1H","F1H"])if(e.f[t])r.tags.push([t,""]);
+    if(e.f.P5||e.f.P15||e.f.P1H)r.tags.push(["PP~SMA",""]);
+    r.nl=r.tags.length;
+    out.push(r);
+  }
+  return out;
+}
+
+// ---------- home ----------
+function tmText(){return TM==="all"?"whole day":TM[0]==="f"?"5-min candle "+SLOT5[+TM.slice(1)]:"15-min candle "+SLOT[+TM]}
+function compute(){
+  if(!STK.length||DI<0)return;
+  rows=scanDay(DI,TM,cfg());
+  // default order: candle N length (high-low, % of close) smallest first; equal length (to 0.01%): less wick first
+  for(const r of rows)r.pri=isFinite(r.cs)?Math.round(r.cs*100)*1000+r.wk:1e12;
+  $("cap").innerHTML=`Results: <span>${esc(dayText(DI))}</span> · ${tmText()}${PART&&DATES[DI]===PART.date?" (live)":""}`;
+  render();
+}
+function render(){
+  const q=$("q").value.trim().toUpperCase();
+  view=rows.filter(r=>!q||r.s.includes(q));
+  const col=COLS.find(c=>c.k===sortK)||{k:"pri"};
+  view.sort((a,b)=>{
+    if(a.S.idx!==b.S.idx)return a.S.idx?-1:1;
+    if(col.txt)return sortDir*a.s.localeCompare(b.s);
+    const x=a[sortK],y=b[sortK],fx=isFinite(x),fy=isFinite(y);
+    if(!fx||!fy)return fx===fy?a.s.localeCompare(b.s):fx?-1:1;
+    return sortDir*(x-y)||a.s.localeCompare(b.s);
+  });
+  const SC=COLS.filter(c=>!c.grp||GCOLS);
+  $("hdr").innerHTML=SC.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
+  $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+SC.map(c=>{
+    if(c.txt)return `<td>${esc(r.s)}</td>`;
+    if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td>`;
+    if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
+    const v=r[c.k];let cls=c.hit&&r.e.f[c.hit]?"hit":"";
+    if(c.sign&&isFinite(v))cls=v>0?"pos":v<0?"neg":"";
+    return `<td class="${cls}">${fmt(v,c.d)}</td>`;
+  }).join("")+"</tr>").join("");
+  $("cnt").textContent=view.length;$("tot").textContent=STK.length;
+  $("msg").textContent=view.length?"":"No symbol meets this setup at this candle. Try Whole day, the other side, or looser limits.";
+  $("msg").style.display=view.length?"none":"block";
+  summary();
+  $("settxt").textContent=$("g_on").checked?`Gap filter on (${num("gmax")}%)`:"";
+  $("sumtxt").textContent=($("mode").selectedOptions[0]?.textContent||"")+" · "+($("side").selectedOptions[0]?.textContent||"");
+  save();
+  renderOptions();
+}
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:NaN;
+function summary(){
+  const br=view.filter(r=>r.dir!==0);
+  if(!br.length){$("sum").innerHTML="";return}
+  const up=br.filter(r=>r.dir>0).length,dn=br.length-up,res=br.filter(r=>isFinite(r.end));
+  const win=res.filter(r=>r.end>0).length;
+  $("sum").innerHTML=`<span>Signals <b>${up}</b> up · <b>${dn}</b> down</span>`+
+    (res.length?`<span>End in favour <b>${Math.round(win/res.length*100)}%</b> of ${res.length}</span><span>Avg end <b>${fmt(avg(res.map(r=>r.end)),2)}%</b></span><span>Avg max fav <b>${fmt(avg(res.map(r=>r.mfe)),2)}%</b></span><span>Avg max adv <b>${fmt(avg(res.map(r=>r.mae)),2)}%</b></span>`:"");
+}
+
+// ---------- options page ----------
+function strikeStep(s,p){
+  if(s==="NIFTY")return 50;if(s==="BANKNIFTY"||s==="SENSEX")return 100;
+  return p<100?1:p<250?2.5:p<500?5:p<1000?10:p<2500?20:p<5000?50:p<10000?100:250;
+}
+function renderOptions(){
+  const list=view.filter(r=>r.dir!==0);
+  $("opsum").innerHTML=list.length?`<span>CE side <b>${list.filter(r=>r.dir>0).length}</b></span><span>PE side <b>${list.filter(r=>r.dir<0).length}</b></span><span>${esc(dayText(DI))} · ${tmText()}</span>`:"";
+  $("opbody").innerHTML=list.map(r=>{
+    const S=r.S,e=r.e,prev=S.d[e.di-1];
+    let tgt=NaN;if(prev){const [H,L]=prev;tgt=r.dir>0?H+2*(e.pp-L):L-2*(H-e.pp)}
+    const step=strikeStep(S.s,r.c),atm=Math.round(r.c/step)*step,stop=e.tf===5?(r.dir>0?S.c5.b.lo[e.i5]:S.c5.b.up[e.i5]):(r.dir>0?S.b.lo[e.i]:S.b.up[e.i]);
+    const m=$("mode").value,sig=e.s9p&&m==="s9p"?(e.s9p>0?"S9 PERFECT ↑":"S9 PERFECT ↓"):e.s9b&&(m==="s9b"||m==="s9p")?(e.s9b>0?"S9 BREAKOUT ↑":"S9 BREAKOUT ↓"):e.s9&&(m==="s9"||!e.dir)?(e.s9>0?"S9 bull":"S9 bear"):(e.dir>0?"BO ↑":"BO ↓");
+    return `<tr${S.idx?' class="idx"':""}><td>${esc(S.s)}</td><td class="txt">${sig}</td><td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td><td>${fmt(r.c,2)}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"CE":"PE"}</td><td>${step<1?atm.toFixed(1):fmt(atm,step%1?1:0)}</td><td>${fmt(e.pp,2)}</td><td>${fmt(tgt,2)}</td><td>${fmt((tgt-r.c)/r.c*100*r.dir,2)}</td><td>${fmt(stop,2)}</td></tr>`;
+  }).join("");
+  $("opmsg").textContent=list.length?"":"No up or down signal in the Home view right now.";
+}
+
+// ---------- backtest page ----------
+let bRunning=false;
+async function runBacktest(){
+  if(bRunning||!STK.length)return;bRunning=true;$("brun").disabled=true;
+  const a=+$("bfrom").value,b=+$("bto").value,from=Math.min(a,b),to=Math.max(a,b),C=cfg(),all=[],days=[];
+  for(let di=from;di<=to;di++){
+    $("bprog").textContent=`Scanning ${DATES[di]} (${di-from+1} of ${to-from+1})…`;
+    await new Promise(ok=>setTimeout(ok,0));
+    const rs=scanDay(di,"all",C).filter(r=>r.dir!==0);
+    for(const r of rs)all.push({di,s:r.s,idx:r.S.idx,t:r.t,tl:r.tl+(r.tf===5?" 5m":""),dir:r.dir,end:r.end,mfe:r.mfe,mae:r.mae,c:r.c});
+    const res=rs.filter(r=>isFinite(r.end));
+    days.push({di,n:rs.length,up:rs.filter(r=>r.dir>0).length,dn:rs.filter(r=>r.dir<0).length,win:res.length?res.filter(r=>r.end>0).length/res.length*100:NaN,end:avg(res.map(r=>r.end))});
+  }
+  $("bprog").textContent="";bRunning=false;$("brun").disabled=false;
+  const res=all.filter(r=>isFinite(r.end)),win=res.filter(r=>r.end>0).length;
+  const sideStats=d=>{const x=res.filter(r=>r.dir===d);return x.length?`${x.length} · win ${Math.round(x.filter(r=>r.end>0).length/x.length*100)}% · avg ${fmt(avg(x.map(r=>r.end)),2)}%`:"none"};
+  const bySlot=[...new Map(res.slice().sort((a,b)=>a.t-b.t).map(r=>[r.tl,r.t])).keys()].map(tl=>{const x=res.filter(r=>r.tl===tl);return {tl,n:x.length,win:x.length?x.filter(r=>r.end>0).length/x.length*100:0,end:avg(x.map(r=>r.end))}});
+  const maxN=Math.max(1,...bySlot.map(x=>x.n));
+  const setLine=esc(settingsLine());
+  $("bout").innerHTML=`
+  <p class="hint">${esc(DATES[from])} to ${esc(DATES[to])} · ${setLine}</p>
+  <div class="kp">
+    <div>Signals<b>${all.length}</b>${all.filter(r=>r.dir>0).length} up · ${all.filter(r=>r.dir<0).length} down</div>
+    <div>End in favour<b>${res.length?Math.round(win/res.length*100):0}%</b>of ${res.length} with later candles</div>
+    <div>Avg end<b>${fmt(avg(res.map(r=>r.end)),2)}%</b>signal close to day close</div>
+    <div>Avg max fav<b>${fmt(avg(res.map(r=>r.mfe)),2)}%</b>best move after signal</div>
+    <div>Avg max adv<b>${fmt(avg(res.map(r=>r.mae)),2)}%</b>worst move after signal</div>
+  </div>
+  <p class="hint">Up: ${sideStats(1)}. Down: ${sideStats(-1)}.</p>
+  <h3>By signal time</h3>
+  ${bySlot.map(x=>`<div class="barrow"><span>${x.tl}</span><div class="tr"><div class="fl" style="width:${x.n/maxN*100}%"></div></div><span>${x.n} · win ${Math.round(x.win)}%</span></div>`).join("")||'<p class="hint">No signals.</p>'}
+  <h3>By day</h3>
+  <div class="wrap" style="max-height:360px"><table class="st"><thead><tr><th>Date</th><th>Signals</th><th>Up</th><th>Down</th><th>Win %</th><th>Avg end %</th></tr></thead><tbody>
+  ${days.slice().reverse().map(d=>`<tr><td>${esc(DATES[d.di])}</td><td>${d.n}</td><td>${d.up}</td><td>${d.dn}</td><td>${fmt(d.win,0)}</td><td class="${d.end>0?"pos":d.end<0?"neg":""}">${fmt(d.end,2)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <h3>All signals${all.length>400?" (latest 400)":""}</h3>
+  <div class="wrap" style="max-height:420px"><table class="st"><thead><tr><th>Symbol</th><th>Date</th><th>Time</th><th>Side</th><th>Price</th><th>End %</th><th>Max fav %</th><th>Max adv %</th></tr></thead><tbody>
+  ${all.slice().reverse().slice(0,400).map(r=>`<tr${r.idx?' class="idx"':""}><td>${esc(r.s)}</td><td>${esc(DATES[r.di])}</td><td>${r.tl}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"Up":"Down"}</td><td>${fmt(r.c,2)}</td><td class="${r.end>0?"pos":r.end<0?"neg":""}">${fmt(r.end,2)}</td><td>${fmt(r.mfe,2)}</td><td>${fmt(r.mae,2)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+$("brun").addEventListener("click",runBacktest);
+
+// ---------- detail sheet ----------
+let shown=null;
+function openSheet(r){
+  if(!r)return;
+  shown=r;const S=r.S,e=r.e,di=e.di,dir=r.dir;
+  $("shTitle").textContent=S.s+(e.s9p?"  S9 PERFECT":e.s9b?"  S9 BREAKOUT":e.s9?(e.s9>0?"  S9 bullish":"  S9 bearish"):"")+(e.dir>0?"  ↑ breakout":e.dir<0?"  ↓ breakdown":"")+(e.trap?"  · S9 TRAP":"");
+  $("shMeta").textContent=`${dayText(di)} · candle N ${tlabel(e)}${e.tf===5?" (5-min)":" (15-min)"} · close ${fmt(e.c,2)}`+(isFinite(e.vw)?` · VWAP ${fmt(e.vw,2)}%`:"")+(dir?"":" · no signal, moves shown from this close");
+  const res=resultE(S,e,dir);
+  $("shKpi").innerHTML=res?`<div>Max fav<b>${fmt(res.mfe,2)}%</b></div><div>Max adv<b>${fmt(res.mae,2)}%</b></div><div>End<b>${fmt(res.end,2)}%</b></div>`:
+    `<div>15M squeeze<b>${fmt(e.a.sq,1)}%</b></div><div>15M flat<b>${fmt(e.a.fl,3)}%</b></div><div>15M PP-SMA<b>${fmt(e.pps15,3)}%</b></div>`;
+  const c0=e.c,sgn=dir||1;
+  let best=-Infinity,worst=Infinity,html="";
+  for(const [lb,bh,bl,bc] of laterBars(S,e)){
+    const mv=(bc-c0)/c0*100*sgn,fav=sgn>0?(bh-c0)/c0*100:(c0-bl)/c0*100,adv=sgn>0?(bl-c0)/c0*100:(c0-bh)/c0*100;
+    best=Math.max(best,fav);worst=Math.min(worst,adv);
+    html+=`<tr><td>${lb}</td><td>${fmt(bc,2)}</td><td class="${mv>0?"pos":mv<0?"neg":""}">${fmt(mv,2)}</td><td class="pos">${fmt(best,2)}</td><td class="neg">${fmt(worst,2)}</td></tr>`;
+  }
+  $("shRows").innerHTML=html||`<tr><td colspan="5">No later candle on this day yet.</td></tr>`;
+  $("sheet").hidden=false;drawChart();$("shClose").focus();
+}
+function closeSheet(){$("sheet").hidden=true;shown=null}
+function drawChart(){
+  if(!shown)return;
+  const svg=$("chart"),W=svg.clientWidth||600,Hh=230,S=shown.S,e=shown.e,di=e.di;
+  const f=S.first[di],l=S.last[di],from=Math.max(19,f-6),idx=[];for(let j=from;j<=l;j++)idx.push(j);
+  if(!idx.length)return;
+  const pp=e.pp;
+  let mn=Infinity,mx=-Infinity;
+  for(const j of idx){mn=Math.min(mn,S.L[j],S.b.lo[j]);mx=Math.max(mx,S.H[j],S.b.up[j])}
+  if(isFinite(pp)){mn=Math.min(mn,pp);mx=Math.max(mx,pp)}
+  const padL=4,padR=56,padT=8,padB=20,n=idx.length,cw=(W-padL-padR)/n;
+  const y=v=>padT+(mx-v)/(mx-mn||1)*(Hh-padT-padB),x=p=>padL+cw*(p+.5);
+  let s=idx.indexOf(e.i)>=0?`<rect x="${x(idx.indexOf(e.i))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#5b626c" opacity=".18"/>`:"";
+  if(f>from)s+=`<line x1="${padL+cw*(f-from)}" x2="${padL+cw*(f-from)}" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" opacity=".25"/>`;
+  for(const key of ["up","mid","lo"]){const pts=idx.map((j,p)=>`${x(p).toFixed(1)},${y(S.b[key][j]).toFixed(1)}`).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="#8a93a8" stroke-width="${key==="mid"?1.6:1}"/>`}
+  const vpts=idx.map((j,p)=>j>=f&&isFinite(S.VW[j])?`${x(p).toFixed(1)},${y(S.VW[j]).toFixed(1)}`:null).filter(Boolean).join(" ");
+  if(vpts)s+=`<polyline points="${vpts}" fill="none" stroke="#e07b00" stroke-width="1.4"/>`;
+  if(isFinite(pp))s+=`<line x1="${padL}" x2="${W-padR}" y1="${y(pp)}" y2="${y(pp)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".7"/><text x="${W-padR+4}" y="${y(pp)+4}">PP ${pp.toFixed(1)}</text>`;
+  idx.forEach((j,p)=>{
+    const o=S.O[j],c=S.C[j],col=c>=o?"#1a9e4b":"#d33a2f",bw=Math.max(1,cw*.62);
+    s+=`<line x1="${x(p)}" x2="${x(p)}" y1="${y(S.H[j])}" y2="${y(S.L[j])}" stroke="${col}"/><rect x="${x(p)-bw/2}" y="${y(Math.max(o,c))}" width="${bw}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`;
+  });
+  s+=`<text x="${W-padR+4}" y="${padT+10}">${mx.toFixed(1)}</text><text x="${W-padR+4}" y="${Hh-padB}">${mn.toFixed(1)}</text>`;
+  for(const kk of [0,8,16,24]){const p=idx.findIndex(j=>S.bslot[j]===di*25+kk);if(p>=0)s+=`<text x="${x(p)}" y="${Hh-5}" text-anchor="middle">${SLOT[kk]}</text>`}
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);svg.style.color=getComputedStyle(document.body).color;svg.innerHTML=s;
+}
+const chartRO=new ResizeObserver(()=>{if(shown)drawChart()});chartRO.observe($("chart"));
+
+// ---------- pages ----------
+const PAGES=["home","options","backtest","how-to-use"];
+function showPage(){
+  const h=location.hash.replace("#",""),pg=PAGES.includes(h)?h:"home";
+  for(const p of PAGES)$("pg-"+p).hidden=p!==pg;
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.pg===pg)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+}
+addEventListener("hashchange",showPage);showPage();
+
+// ---------- date / time ----------
+function dayText(di){const dt=new Date(DATES[di]+"T12:00:00");return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function liveTill(){const a=PART.k>=0?SLOT[PART.k]:"",b=PART.k5>=0?SLOT5[PART.k5]:"";return a>b?a:b}
+function fillTimes(){
+  const live=PART&&DATES[DI]===PART.date,m=live?PART.k:24,m5=live?PART.k5:8,has5=!!(D5&&D5IDX[DATES[DI]]!==undefined);
+  if(TM!=="all"&&(TM[0]==="f"?!has5||+TM.slice(1)>m5:+TM>m))TM="all";
+  let h=`<button type="button" class="wd" data-k="all" aria-pressed="${TM==="all"}">Whole day</button>`;
+  if(!D5)h+=`<span class="cl">5-min candles: ${D5ERR?"could not load, please reload the page":"loading…"}</span>`;
+  else if(!has5)h+=`<span class="cl">5-min candles: only for ${esc(dayText(D5IDX[DATES[ND-1]]!==undefined?DATES.indexOf(D5[0]):ND-1))} onwards</span>`;
+  if(has5&&m5>=0)h+=`<span class="cl">5-min candles</span>`+SLOT5.slice(0,m5+1).map((t,j)=>`<button type="button" class="c5" data-k="f${j}" aria-pressed="${"f"+j===TM}">${t}</button>`).join("");
+  if(m>=0)h+=`<span class="cl">15-min candles</span>`+SLOT.slice(0,m+1).map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===TM}">${t}</button>`).join("");
+  $("chips").innerHTML=h;
+}
+function setDay(i){
+  DI=Math.max(START,Math.min(ND-1,i));$("dt").value=String(DI);
+  const live=PART&&DATES[DI]===PART.date;
+  $("dlabel").textContent=live?`Live: ${dayText(DI)}, till ${liveTill()}`:`Data: ${dayText(DI)}`;
+  $("dlabel").classList.toggle("live",!!live);
+  $("dprev").disabled=DI<=START;$("dnext").disabled=DI>=ND-1;
+  fillTimes();setTime();
+}
+function setTime(){for(const b of $("chips").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.k===TM));compute()}
+$("dt").addEventListener("change",()=>setDay(+$("dt").value));
+$("dprev").addEventListener("click",()=>setDay(DI-1));
+$("dnext").addEventListener("click",()=>setDay(DI+1));
+$("chips").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;TM=b.dataset.k;setTime()});
+
+// ---------- events ----------
+$("hdr").addEventListener("click",ev=>{
+  const th=ev.target.closest("th");if(!th)return;const k=th.dataset.k;
+  if(k===sortK)sortDir=-sortDir;else{sortK=k;sortDir=(k==="s"||k==="t"||k==="pri"||k==="cs"||k==="wk"||k.startsWith("pps")||k.startsWith("fl")||k.startsWith("bw"))?1:-1}
+  render();
+});
+$("hdr").addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();ev.target.click()}});
+$("body").addEventListener("click",ev=>{const tr=ev.target.closest("tr");if(tr)openSheet(view[+tr.dataset.ix])});
+$("body").addEventListener("keydown",ev=>{if(ev.key==="Enter"){const tr=ev.target.closest("tr");if(tr)openSheet(view[+tr.dataset.ix])}});
+$("shClose").addEventListener("click",closeSheet);
+$("sheet").addEventListener("click",ev=>{if(ev.target===$("sheet"))closeSheet()});
+addEventListener("keydown",ev=>{if(ev.key==="Escape"&&shown)closeSheet()});
+for(const id of Object.keys(DEF))$(id).addEventListener("input",compute);
+for(const id of ["mode","side","g_on"])$(id).addEventListener("change",compute);
+for(const [id] of [...PRE,...MUST])$(id).addEventListener("change",compute);
+$("q").addEventListener("input",render);
+$("gcols").addEventListener("click",()=>{GCOLS=!GCOLS;$("gcols").setAttribute("aria-pressed",String(GCOLS));$("gcols").textContent=GCOLS?"Hide 5M–1H columns":"Show 5M–1H columns";render()});
+$("reset").addEventListener("click",()=>{
+  for(const id in DEF)$(id).value=DEF[id];for(const id in SEL)$(id).value=SEL[id];
+  for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;$("g_on").checked=false;
+  sortK="pri";sortDir=1;compute();
+});
+function settingsLine(){
+  const pre=PRE.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+")||"none";
+  const must=MUST.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+");
+  const pp=id=>isFinite(opt(id))?`, PP-SMA <= ${opt(id)}%`:"";
+  return `5M: ${num("r5")}/${ci("l5",5,50)}/${num("f5")}%/${ci("n5",2,30)}${pp("pps5")}  |  15M: ${num("r15")}/${ci("l15",5,50)}/${num("f15")}%/${ci("n15",2,30)}${pp("pps15")}  |  1H: ${num("r1h")}/${ci("l1h",5,50)}/${num("f1h")}%/${ci("n1h",2,30)}${pp("pps1h")}  |  ${$("mode").selectedOptions[0]?.textContent||""}, ${$("side").selectedOptions[0]?.textContent||""}  |  pre: ${pre}${must?", at N: "+must:""}${$("g_on").checked?`, hide gap > ${num("gmax")}%`:""}`;
+}
+function save(){
+  try{const s={sortK,sortDir};for(const id in DEF)s[id]=$(id).value;for(const id in SEL)s[id]=$(id).value;for(const [id] of [...PRE,...MUST])s[id]=$(id).checked;s.g_on=$("g_on").checked;localStorage.setItem("tpsscan.v5",JSON.stringify(s))}catch(e){}
+}
+function restore(){
+  try{let s=JSON.parse(localStorage.getItem("tpsscan.v5")||"null");if(!s){s=JSON.parse(localStorage.getItem("tpsscan.v4")||"null");if(s)delete s.sortK}if(!s)return;if(s.g_on!=null)$("g_on").checked=s.g_on;
+    for(const id in DEF)if(s[id]!=null)$(id).value=s[id];for(const id in SEL)if(s[id]!=null)$(id).value=s[id];
+    for(const [id] of [...PRE,...MUST])if(s[id]!=null)$(id).checked=s[id];
+    /* sort is not restored: every visit starts in candle-length order */}catch(e){}
+}
+
+// ---------- load (and live refresh when meta.json changes) ----------
+restore();
+if(window.innerWidth<700){$("setbox").open=false;$("setupbox").open=false}
+let metaStamp=null;
+async function getText(url,show){
+  const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+  if(show&&r.body&&r.body.getReader){
+    const rd=r.body.getReader(),dec=new TextDecoder();let got=0;const parts=[];
+    for(;;){const {done,value}=await rd.read();if(done)break;got+=value.length;parts.push(dec.decode(value,{stream:true}));$("msg").textContent=`Loading data… ${(got/1048576).toFixed(1)} MB`}
+    parts.push(dec.decode());return parts.join("");
+  }
+  return r.text();
+}
+async function load(again){
+  const txt=await getText("data.json",!again);
+  if(!again){$("msg").textContent="Preparing NIFTY, BANKNIFTY, SENSEX and 218 stocks…";await new Promise(ok=>setTimeout(ok,20))}
+  const j=JSON.parse(txt);
+  const keepDate=again&&DI>=0?DATES[DI]:null,wasLatest=DI===ND-1;
+  DATES=j.dates;ND=DATES.length;
+  STK=j.s.map(prep);
+  PART=null;if(j.partial&&j.partial.date){const k=j.partial.till?SLOT.indexOf(j.partial.till):-1,k5=j.partial.till5?SLOT5.indexOf(j.partial.till5):k>=2?8:k>=0?3*k+2:-1;PART={date:j.partial.date,k,k5}}
+  START=Math.min(10,ND-1);
+  const opts=DATES.map((t,i)=>{if(i<START)return"";const dt=new Date(t+"T12:00:00");return `<option value="${i}">${esc(dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" ("+dt.toLocaleDateString("en-GB",{weekday:"short"})+")"+(PART&&PART.date===t?" live":""))}</option>`}).reverse().join("");
+  $("dt").innerHTML=opts;$("bfrom").innerHTML=opts;$("bto").innerHTML=opts;
+  $("bto").value=String(ND-1);$("bfrom").value=String(Math.max(START,ND-20));
+  let di=ND-1;if(keepDate&&!wasLatest){const x=DATES.indexOf(keepDate);if(x>=0)di=x}
+  setDay(di);
+  // 5-min data loads after the table is on screen
+  try{const t5=await getText("data5.json",false);prep5(JSON.parse(t5));D5ERR=false}catch(e){D5ERR=true}
+  fillTimes();setTime();
+  if(shown){const s=shown.S.s;closeSheet();const r2=rows.find(r=>r.s===s);if(r2)openSheet(r2)}
+}
+async function poll(){
+  try{
+    const r=await fetch("meta.json",{cache:"no-store"});if(!r.ok)return;
+    const m=await r.json();
+    if(metaStamp!==null&&m.updated!==metaStamp)await load(true);
+    metaStamp=m.updated;
+    setTimeout(poll,120000);
+  }catch(e){}
+}
+load(false).then(()=>poll()).catch(()=>{$("msg").textContent="Could not load the data. Please reload the page."});
+
+
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

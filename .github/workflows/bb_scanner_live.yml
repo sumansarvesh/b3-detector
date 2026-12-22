@@ -1,0 +1,37 @@
+# TPS Breakout Scanner — market hours me ek lamba run (Upstox data, Yahoo fallback)
+# Run 1: 08:50 IST se 14:20 tak. Run 2: 14:15 IST par shuru (Run 1 khatam hone ka intezaar karta hai) aur 16:25 tak.
+# Andar hi har candle band hote hi (+40 sec) data leta hai: 09:20 se 10:00 tak har 5 min, phir har 15 min, aur 16:20 par poora din.
+# Har baar site "scanner-site" branch par jaati hai aur "TPS Breakout Scanner Deploy (Pages)" workflow use GitHub Pages par daalta hai.
+# Token sirf GitHub Secret UPSTOX_ANALYTICS_TOKEN se aata hai. Secret na ho ya kaam na kare to Yahoo se data aata hai.
+# GitHub ka schedule kabhi kabhi late shuru hota hai; late shuru hone par bhi us samay tak ki saari candles pehli hi baar me aa jaati hain.
+name: TPS Breakout Scanner Live (Upstox)
+
+on:
+  schedule:
+    - cron: "20 3 * * 1-5"    # 08:50 IST
+    - cron: "45 8 * * 1-5"    # 14:15 IST
+  workflow_dispatch:           # Actions tab -> Run workflow se haath se (kabhi bhi)
+
+permissions:
+  contents: write              # scanner-site branch par site push karne ke liye
+  actions: write               # deploy workflow chalane ke liye
+
+concurrency:
+  group: bb-scanner-live
+  cancel-in-progress: false    # dusra run pehle ke khatam hone ka intezaar karega
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch candles all session and publish
+        env:
+          UPSTOX_ANALYTICS_TOKEN: ${{ secrets.UPSTOX_ANALYTICS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python bb_scanner/live_upstox.py --out _site/bbscanner --publish-cmd "bash bb_scanner/publish.sh _site"
