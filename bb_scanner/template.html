@@ -282,7 +282,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <p>Home par date chuniye (◀ ▶ se ek din aage peechhe). Uske neeche do line me time box hain. <b>5-min candles</b> (dashed box): 09:20 se 10:00 tak har 5 minute, 09:20 matlab 09:15 se 09:20 wali 5-min candle. <b>15-min candles</b>: 09:30 se 15:30 tak, 09:30 matlab 09:15 se 09:30 wali candle. "Whole day" par har stock ki us din ki pehli signal wali candle dikhti hai, 09:20 se 10:00 tak 5-min aur 15-min dono candles check karke, uske baad har 15-min candle. 5-min candle wali row me time ke saath "5m" likha aata hai. 5-min data sirf pichhle lagbhag 20 trading din ka hai. Table ke upar "Results" line batati hai ki kis date aur candle ka nateeja hai.</p>
     <h3>2. Setup</h3>
     <ul>
-      <li><b>Pre-breakout (N-1) + breakout (N):</b> N-1 candle par tick ki hui shartein (default 15M squeeze + 15M flat), aur N candle ka close Bollinger band ke bahar.</li>
+      <li><b>Pre-breakout (N-1) + breakout (N):</b> N-1 candle par tick ki hui shartein (default 15M squeeze + 15M flat), aur N candle ka close Bollinger band ke bahar. Upar ka breakout tabhi gina jata hai jab candle hari ho (close open se upar), neeche ka breakdown tabhi jab candle laal ho.</li>
       <li><b>5-min candle par:</b> S9, breakout aur squeeze/flat usi 5-min candle aur 5-min Bollinger band se dekhe jaate hain. 15M aur 1H ki values us samay tak ki chalti hui candle se nikalti hain. VWAP 5-min candles se.</li>
       <li><b>S9 candle:</b> 15-min (ya 5-min) candle ki range (wick samet) me 20 SMA aur PP dono. Green candle VWAP ke upar close = bullish S9, red candle VWAP ke neeche close = bearish S9.</li>
       <li><b>S9 BREAKOUT:</b> S9 ki saari shartein, aur close upper band ke upar (bullish) ya lower band ke neeche (bearish).</li>
@@ -525,7 +525,8 @@ function evalAt(S,di,k,P,want){
   const kk=S.bslot[i]%25;
   const h=stH(S,di,kk,P.l1h,P.n1h),a5=st5(S,di,kk,P.l5,P.n5);
   const f=flags(a5,a,h,P);
-  const b=S.b,c=S.C[i],dir=c>b.up[i]?1:c<b.lo[i]?-1:0;
+  // breakout up = green candle closing above the upper band; down = red candle closing below the lower band
+  const b=S.b,c=S.C[i],dir=c>b.up[i]&&c>S.O[i]?1:c<b.lo[i]&&c<S.O[i]?-1:0;
   let pre=true;
   if(want.pre.length){
     const ps=S.bslot[i-1],pdi=Math.floor(ps/25),pk=ps%25;
@@ -551,7 +552,7 @@ function evalAt5(S,di,j,P,want){
   const i5=c5.pos[key];if(i5<1)return null;
   const st=statesAt5(S,di,j,i5,P,true,true,true),a5=st.a5,a=st.a,h=st.h;if(!a5||!a)return null;
   const f=flags(a5,a,h,P);
-  const b=c5.b,c=E.c,dir=c>b.up[i5]?1:c<b.lo[i5]?-1:0;
+  const b=c5.b,c=E.c,dir=c>b.up[i5]&&c>E.o?1:c<b.lo[i5]&&c<E.o?-1:0;
   let pre=true;
   if(want.pre.length){
     const s=statesAt5(S,di,j-1,i5-1,P,want.pre.some(needs5),want.pre.some(needs15),want.pre.some(needsH));

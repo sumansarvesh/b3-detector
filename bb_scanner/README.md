@@ -62,6 +62,7 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   (user asked to hide them). localStorage tpsscan.v5.
 - Gap % and VWAP % columns removed (filter and S9 VWAP check still work). 5M/15M/1H columns (grp:1) hidden by default;
   button #gcols "Show 5M–1H columns" toggles them all (not saved between visits).
+- Breakout up = close above upper band AND green candle (close > open); down = close below lower band AND red candle (user, 22 Dec 5:45 PM). Same on 5-min.
 - Theme is light graphite (v4, 22 Dec). Time picker is a row of small boxes, not a dropdown.
 - PP, R3, S3 from the previous session's daily H/L/C. Index rows (k:"idx") are pinned on top and shaded yellow.
 - Index current-month futures are NOT included: Yahoo has no NSE futures data. Needs a broker API (e.g. Upstox) with a
