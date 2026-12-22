@@ -45,7 +45,7 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
 - S9 (15-min): low <= 20 SMA <= high and low <= PP <= high; bullish = close > open and close > VWAP; bearish = close < open
   and close < VWAP. VWAP = cumulative typical price x volume from the day's first 15-min candle. Index spot has no
   volume, so its S9 skips the VWAP check and shows "S9*".
-- S9 BREAKOUT (22 Dec 8 PM, user confirmed) = breakout candle (green, close above upper band / red, close below lower band) whose close is also beyond 20 SMA, PP and VWAP, and whose range (wicks incl.) crosses at least one of 20 SMA or PP. No full S9 needed.
+- S9 BREAKOUT (22 Dec 8 PM, user confirmed) = breakout candle (green, close above upper band / red, close below lower band) whose close is also beyond 20 SMA, PP and VWAP. No cross of 20 SMA or PP needed (user 8:04 PM: "Dono ko mandatory se hata do").
 - S9 PERFECT = S9 BREAKOUT plus bull close below R3 / bear close above S3 (bear side is our reading of the user's ask).
 - S9 TRAP (label) = the day's first S9 is later followed by an S9 on the opposite side (up to candle N, whole day = full day).
 - Gap filter (off by default): hides symbols whose day open vs previous close exceeds the gap % box.
