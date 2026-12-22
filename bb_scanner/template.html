@@ -232,6 +232,8 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
           <label class="must" style="align-self:end"><span style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:22px;padding:0 12px;min-height:44px;color:var(--ink);font-size:14px;background:var(--bg)"><input type="checkbox" id="g_on">Hide gap up / down</span></label>
           <label>Gap % above<input type="number" id="gmax" value="1" step="0.1" min="0" max="20" inputmode="decimal"></label>
         </div>
+        <div class="btns"><button type="button" id="reset2">Back to default page</button></div>
+        <p class="sub" style="margin:6px 0 0">Puts every setting, filter and the Setup back to default, with Ladder 09:30 and the list ordered by Candle %.</p>
       </fieldset>
     </div>
   </details>
@@ -328,7 +330,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <p><b>Step 4, what happened after N.</b> From the 11:00 close of 75.87 to the end of the day: Max fav <span class="n">+1.75%</span> (high 77.20), Max adv <span class="n">-0.33%</span>, End <span class="n">+1.37%</span> (close 76.91). Tap the NHPC row on Home to see every later candle.</p>
     <h3 class="pt">4. Table</h3>
     <ul>
-      <li>By default the list is ordered by the Candle % column (length of candle N, high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" to get this order back.</li>
+      <li>By default the list is ordered by the Candle % column (length of candle N, high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" (in Setup) or "Back to default page" (in Settings and filters) to get this order back. Both put every setting and filter back to default.</li>
       <li>Tap a column name to sort low to high; tap again for high to low.</li>
       <li>At first the table shows only Symbol, Candle % (high minus low of candle N, as % of its close), Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
       <li>Green cells pass your settings. Labels: S9 (green bullish, red bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
@@ -927,11 +929,15 @@ for(const id of ["mode","side","g_on"])$(id).addEventListener("change",compute);
 for(const [id] of [...PRE,...MUST])$(id).addEventListener("change",compute);
 $("q").addEventListener("input",render);
 $("gcols").addEventListener("click",()=>{GCOLS=!GCOLS;$("gcols").setAttribute("aria-pressed",String(GCOLS));$("gcols").textContent=GCOLS?"Hide 5M–1H columns":"Show 5M–1H columns";render()});
-$("reset").addEventListener("click",()=>{
+function resetAll(){
   for(const id in DEF)$(id).value=DEF[id];for(const id in SEL)$(id).value=SEL[id];
   for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;$("g_on").checked=false;
-  sortK="pri";sortDir=1;compute();
-});
+  sortK="pri";sortDir=1;$("q").value="";
+  if(GCOLS)$("gcols").click();
+  TM="lad";fillTimes();setTime();
+}
+$("reset").addEventListener("click",resetAll);
+$("reset2").addEventListener("click",resetAll);
 function settingsLine(){
   const pre=PRE.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+")||"none";
   const must=MUST.filter(t=>$(t[0]).checked).map(t=>t[1]).join("+");
