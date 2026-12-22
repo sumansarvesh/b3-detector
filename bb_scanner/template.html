@@ -282,7 +282,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
   <div class="prose">
     <h2>How to use</h2>
     <h3 class="pt">1. Date and candle</h3>
-    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are two rows of time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. <b>Whole day</b> shows each stock's first signal candle of the day, checking both 5-min and 15-min candles from 09:20 to 10:00 and every 15-min candle after that. A row from a 5-min candle shows "5m" next to its time. 5-min data covers only about the last 20 trading days. The results line above the table shows which date and candle you are looking at.</p>
+    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are two rows of time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. <b>Ladder 09:30</b> (the default) shows only stocks where the chosen setup forms on all three first candles of the day: the 5-min candle (09:15 to 09:20), the 10-min candle (09:15 to 09:25) and the 15-min candle (09:15 to 09:30), all on the same side. It is checked when the 15-min candle closes at 09:30. The 10-min candle is built from the first two 5-min candles. Ladder works only for 09:30 and only on dates with 5-min data. Ladder rows show "ladder" next to the time. A row from a 5-min candle shows "5m" next to its time. 5-min data covers only about the last 20 trading days. The results line above the table shows which date and candle you are looking at.</p>
     <h3 class="pt">2. Setup</h3>
     <ul>
       <li><b>Pre-breakout (N-1) + breakout (N):</b> the ticked conditions must pass at candle N-1 (default 15M squeeze + 15M flat), and candle N must close outside the Bollinger band. An up breakout counts only on a green candle (close above open), a down breakout only on a red candle.</li>
@@ -336,7 +336,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li>NIFTY, BANKNIFTY and SENSEX appear on top in yellow rows.</li>
     </ul>
     <h3 class="pt">5. Options and Backtest</h3>
-    <p>The <b>Options</b> page shows Home's signals with CE/PE side, an approximate ATM strike and PP, R3/S3 levels. The <b>Backtest</b> page runs Home's settings over many days and gives win %, average move and results by signal time.</p>
+    <p>The <b>Options</b> page shows Home's signals with CE/PE side, an approximate ATM strike and PP, R3/S3 levels. The <b>Backtest</b> page runs Home's settings over many days and gives win %, average move and results by signal time. It takes each stock's first signal of the day, checking 5-min candles from 09:20 to 10:00 and every 15-min candle.</p>
     <h3 class="pt">6. Data</h3>
     <p>Data comes from Yahoo Finance. The full day is added after 4:15 PM on each trading day. On the GitHub page, during market hours, new closed candles arrive every 5 minutes from 09:20 to 10:00 and every 15 minutes after that. "Live … till HH:MM" means candles up to that time are complete.</p>
     <h3 class="pt">7. Keep in mind</h3>
@@ -393,7 +393,7 @@ const COLS=[
   {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
   {k:"nl",t:"Labels",lab:1}
 ];
-let GCOLS=false,D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="pri",sortDir=1,D5=null,D5IDX={},TM="all";
+let GCOLS=false,D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="pri",sortDir=1,D5=null,D5IDX={},TM="lad";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
 const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
@@ -458,7 +458,10 @@ function prep5(j){
       // Yahoo gives the 09:15-09:20 candle no volume: until volume comes, average typical price stands in for VWAP; indices have no VWAP
       E[k]={o:c+e[3*q]/100,h,l,c,v:vol,vw:vv>0?pv/vv:ev?tps/nt:NaN};q++;
     }
-    by[x.n]={C,pos,b:bandsFull(C),E};
+    // 10-min closes on the usual grid from 09:15 (09:15-09:25, 09:25-09:35 ... 15:25-15:30); i10[day] = the 09:15-09:25 candle
+    const C10=[],i10={};
+    for(let d=0;d<nd;d++)for(let p=0;p<38;p++){const a=d*75+2*p,z=p<37?a+1:a,v=slot[z]!==null?slot[z]:slot[a];if(v===null)continue;C10.push(v);if(p===0&&slot[a]!==null&&slot[a+1]!==null)i10[d]=C10.length-1}
+    by[x.n]={C,pos,b:bandsFull(C),E,b10:bandsFull(C10),i10};
   }
   for(const S of STK)S.c5=by[S.s]||null;
 }
@@ -607,6 +610,21 @@ function evalAt5(S,di,j,P,want){
   const kk=Math.floor(j/3),ii=S.pos[di*25+kk];
   return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,o:E.o,hi:E.h,lw:E.l,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:(s9!==0||s9b!==0)&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
+// 10-min candle 09:15-09:25 made from the 5-min candles 09:15-09:20 and 09:20-09:25; e5 = the 5-min result for 09:15-09:20
+function evalAt10(S,di,P,want,e5){
+  const c5=S.c5,d5=D5IDX[DATES[di]],E1=c5.E[d5*75],E2=c5.E[d5*75+1],i10=c5.i10[d5];
+  if(!E1||!E2||i10===undefined||i10<19)return null;
+  const b=c5.b10,o=E1.o,h=Math.max(E1.h,E2.h),l=Math.min(E1.l,E2.l),c=E2.c,vw=E2.vw,hasVW=isFinite(vw),pp=e5.pp,m=b.mid[i10];
+  const dir=c>b.up[i10]&&c>o?1:c<b.lo[i10]&&c<o?-1:0;
+  let s9=0;if(isFinite(pp)&&l<=m&&m<=h&&l<=pp&&pp<=h){if(c>o&&(!hasVW||c>vw))s9=1;else if(c<o&&(!hasVW||c<vw))s9=-1}
+  const s9b=dir===1&&c>m&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<m&&c<pp&&(!hasVW||c<vw)?-1:0;
+  const s9p=s9b===1&&c<e5.R3?1:s9b===-1&&c>e5.S3?-1:0;
+  let pre=true;
+  // N-1 for this 10-min candle is the previous day's last candle
+  if(want.pre.length){const i0=c5.pos[d5*75];
+    if(i0<1)pre=false;else{const st=statesAt5(S,di,-1,i0-1,P,want.pre.some(needs5),want.pre.some(needs15),want.pre.some(needsH));const fp=flags(st.a5,st.a,st.h,P);pre=want.pre.every(t=>fp[t[1]])}}
+  return Object.assign({},e5,{tf:10,dir,s9,s9b,s9p,pre,s9nv:(s9!==0||s9b!==0)&&!hasVW,o,hi:h,lw:l,c});
+}
 const tlabel=e=>e.tf===5?SLOT5[e.j]:SLOT[e.k];
 function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
 function passes(e,mode,side,must,want){
@@ -649,7 +667,7 @@ function resultE(S,e,dir){
   return {mfe,mae,end:(bars[bars.length-1][3]-c0)/c0*100*dir};
 }
 function cfg(){return {P:params(),mode:$("mode").value,side:$("side").value,want:{pre:PRE.filter(t=>$(t[0]).checked)},must:MUST.filter(t=>$(t[0]).checked)}}
-// scan one day; tv = "all" or slot number
+// scan one day; tv = "all" (first signal of the day, used by Backtest), "lad" (Ladder 09:30), "fJ" (5-min) or 15-min slot
 function scanDay(di,tv,C){
   const live=PART&&DATES[di]===PART.date,lastK=live?PART.k:24,lastJ=live?PART.k5:8;
   const has5=!!(D5&&D5IDX[DATES[di]]!==undefined),out=[];tv=String(tv);
@@ -664,15 +682,22 @@ function scanDay(di,tv,C){
         if(m>=570&&(m-570)%15===0){const k=(m-570)/15;if(k<=lastK){e=tryK(k);if(e&&e.k!==k)e=null}}
         if(!e&&has5&&m<=600){const j=(m-560)/5;if(j<=lastJ)e=tryJ(j)}
       }
+    }else if(tv==="lad"){
+      // Ladder: the setup must form on the first 5-min (09:15-09:20), 10-min (09:15-09:25) and 15-min (09:15-09:30) candles, same side
+      if(has5&&lastJ>=2&&lastK>=0){
+        const a=evalAt(S,di,0,C.P,C.want),b5=a&&a.k===0?evalAt5(S,di,0,C.P,C.want):null,t10=b5?evalAt10(S,di,C.P,C.want,b5):null;
+        if(t10&&fin(a)&&fin(b5)&&fin(t10)){const d1=sigDir(a,C.mode);if(d1===sigDir(b5,C.mode)&&d1===sigDir(t10,C.mode)){e=a;e.lad=1}}
+      }
     }else if(tv[0]==="f"){const j=+tv.slice(1);if(has5&&j<=lastJ)e=tryJ(j)}
     else if(lastK>=0)e=tryK(Math.min(+tv,lastK));
     if(!e)continue;
     const dir=sigDir(e,C.mode),res=resultE(S,e,dir);
-    const rg=e.hi-e.lw,r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.tf,c:e.c,cs:rg/e.c*100,wk:rg>0?(rg-Math.abs(e.c-e.o))/rg*100:0,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
+    const rg=e.hi-e.lw,r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.lad?"L":e.tf,c:e.c,cs:rg/e.c*100,wk:rg>0?(rg-Math.abs(e.c-e.o))/rg*100:0,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
       sq5:e.a5?e.a5.sq:NaN,bw5:e.a5?e.a5.bw:NaN,fl5:e.a5?e.a5.fl:NaN,
       sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,
       mfe:res?res.mfe:NaN,mae:res?res.mae:NaN,end:res?res.end:NaN,tags:[]};
     if(S.idx)r.tags.push(["INDEX","idx"]);
+    if(e.lad)r.tags.push(["LADDER 5·10·15","pre"]);
     const st=e.s9nv?"*":"";
     if(e.s9p)r.tags.push(["S9 PERFECT"+st,e.s9p>0?"s9p":"s9pd"]);
     else if(e.s9b)r.tags.push(["S9 BREAKOUT"+st,e.s9b>0?"s9bu":"s9bd"]);
@@ -690,7 +715,7 @@ function scanDay(di,tv,C){
 }
 
 // ---------- home ----------
-function tmText(){return TM==="all"?"whole day":TM[0]==="f"?"5-min candle "+SLOT5[+TM.slice(1)]:"15-min candle "+SLOT[+TM]}
+function tmText(){return TM==="lad"?"Ladder 09:30 (5-min + 10-min + 15-min)":TM[0]==="f"?"5-min candle "+SLOT5[+TM.slice(1)]:"15-min candle "+SLOT[+TM]}
 function compute(){
   if(!STK.length||DI<0)return;
   rows=scanDay(DI,TM,cfg());
@@ -714,14 +739,14 @@ function render(){
   $("hdr").innerHTML=SC.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
   $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+SC.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
-    if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td>`;
+    if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':r.tf==="L"?'<small class="tf">ladder</small>':""}</td>`;
     if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
     const v=r[c.k];let cls=c.hit&&r.e.f[c.hit]?"hit":"";
     if(c.sign&&isFinite(v))cls=v>0?"pos":v<0?"neg":"";
     return `<td class="${cls}">${fmt(v,c.d)}</td>`;
   }).join("")+"</tr>").join("");
   $("cnt").textContent=view.length;$("tot").textContent=STK.length;
-  $("msg").textContent=view.length?"":"No symbol meets this setup at this candle. Try Whole day, the other side, or looser limits.";
+  $("msg").textContent=view.length?"":(TM==="lad"&&!ladOK(DI)?"Ladder needs 5-min data (about the last 20 trading days) and a closed 09:30 candle. Pick a 15-min or 5-min box instead.":"No symbol meets this setup at this candle. Try another candle, the other side, or looser limits.");
   $("msg").style.display=view.length?"none":"block";
   summary();
   $("settxt").textContent=$("g_on").checked?`Gap filter on (${num("gmax")}%)`:"";
@@ -752,7 +777,7 @@ function renderOptions(){
     let tgt=NaN;if(prev){const [H,L]=prev;tgt=r.dir>0?H+2*(e.pp-L):L-2*(H-e.pp)}
     const step=strikeStep(S.s,r.c),atm=Math.round(r.c/step)*step,stop=e.tf===5?(r.dir>0?S.c5.b.lo[e.i5]:S.c5.b.up[e.i5]):(r.dir>0?S.b.lo[e.i]:S.b.up[e.i]);
     const m=$("mode").value,sig=e.s9p&&m==="s9p"?(e.s9p>0?"S9 PERFECT ↑":"S9 PERFECT ↓"):e.s9b&&(m==="s9b"||m==="s9p")?(e.s9b>0?"S9 BREAKOUT ↑":"S9 BREAKOUT ↓"):e.s9&&(m==="s9"||!e.dir)?(e.s9>0?"S9 bull":"S9 bear"):(e.dir>0?"BO ↑":"BO ↓");
-    return `<tr${S.idx?' class="idx"':""}><td>${esc(S.s)}</td><td class="txt">${sig}</td><td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td><td>${fmt(r.c,2)}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"CE":"PE"}</td><td>${step<1?atm.toFixed(1):fmt(atm,step%1?1:0)}</td><td>${fmt(e.pp,2)}</td><td>${fmt(tgt,2)}</td><td>${fmt((tgt-r.c)/r.c*100*r.dir,2)}</td><td>${fmt(stop,2)}</td></tr>`;
+    return `<tr${S.idx?' class="idx"':""}><td>${esc(S.s)}</td><td class="txt">${sig}</td><td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':r.tf==="L"?'<small class="tf">ladder</small>':""}</td><td>${fmt(r.c,2)}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"CE":"PE"}</td><td>${step<1?atm.toFixed(1):fmt(atm,step%1?1:0)}</td><td>${fmt(e.pp,2)}</td><td>${fmt(tgt,2)}</td><td>${fmt((tgt-r.c)/r.c*100*r.dir,2)}</td><td>${fmt(stop,2)}</td></tr>`;
   }).join("");
   $("opmsg").textContent=list.length?"":"No up or down signal in the Home view right now.";
 }
@@ -859,10 +884,11 @@ addEventListener("hashchange",showPage);showPage();
 // ---------- date / time ----------
 function dayText(di){const dt=new Date(DATES[di]+"T12:00:00");return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function liveTill(){const a=PART.k>=0?SLOT[PART.k]:"",b=PART.k5>=0?SLOT5[PART.k5]:"";return a>b?a:b}
+function ladOK(di){const live=PART&&DATES[di]===PART.date;return !!(D5&&D5IDX[DATES[di]]!==undefined)&&(!live||(PART.k>=0&&PART.k5>=2))}
 function fillTimes(){
   const live=PART&&DATES[DI]===PART.date,m=live?PART.k:24,m5=live?PART.k5:8,has5=!!(D5&&D5IDX[DATES[DI]]!==undefined);
-  if(TM!=="all"&&(TM[0]==="f"?!has5||+TM.slice(1)>m5:+TM>m))TM="all";
-  let h=`<button type="button" class="wd" data-k="all" aria-pressed="${TM==="all"}">Whole day</button>`;
+  if(TM!=="lad"&&(TM[0]==="f"?!has5||+TM.slice(1)>m5:+TM>m))TM="lad";
+  let h=`<button type="button" class="wd" data-k="lad" aria-pressed="${TM==="lad"}"${D5&&!ladOK(DI)?" disabled":""}>Ladder 09:30</button>`;
   if(!D5)h+=`<span class="cl">5-min candles: ${D5ERR?"could not load, please reload the page":"loading…"}</span>`;
   else if(!has5)h+=`<span class="cl">5-min candles: only for ${esc(dayText(D5IDX[DATES[ND-1]]!==undefined?DATES.indexOf(D5[0]):ND-1))} onwards</span>`;
   if(has5&&m5>=0)h+=`<span class="cl">5-min candles</span>`+SLOT5.slice(0,m5+1).map((t,j)=>`<button type="button" class="c5" data-k="f${j}" aria-pressed="${"f"+j===TM}">${t}</button>`).join("");

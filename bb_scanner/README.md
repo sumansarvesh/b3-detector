@@ -86,3 +86,7 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   anytime) and `bb_scanner_pages.yml` (deploy only).
 - Not tested against the real Upstox API from Claude's side (Upstox hosts are blocked there); tested with Upstox-shaped
   data built from Yahoo: output identical to the Yahoo build.
+- Ladder (22 Dec 8:22 PM, replaces Whole day on Home; TM "lad", default): the chosen Show setup must pass on the 5-min
+  09:15-09:20, 10-min 09:15-09:25 and 15-min 09:15-09:30 candles, same direction; shown in the 09:30 slot. 10-min series
+  built in prep5 from 5-min closes on the 09:15 grid (b10, i10). 10-min N-1 = previous day's close state. Backtest still
+  uses the internal "all" scan (first signal of the day).
