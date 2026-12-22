@@ -60,6 +60,8 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
   filters" (#setbox: 5M/15M/1H values + gap filter). 5-min chips have a light blue background. Default sort (hidden key "pri"): candle N
   length (high-low, % of close) smallest first; inside the same 0.1% band, least wick first. No Size/Candle/Wick columns
   (user asked to hide them). localStorage tpsscan.v5.
+- Gap % and VWAP % columns removed (filter and S9 VWAP check still work). 5M/15M/1H columns (grp:1) hidden by default;
+  button #gcols "Show 5M–1H columns" toggles them all (not saved between visits).
 - Theme is light graphite (v4, 22 Dec). Time picker is a row of small boxes, not a dropdown.
 - PP, R3, S3 from the previous session's daily H/L/C. Index rows (k:"idx") are pinned on top and shaded yellow.
 - Index current-month futures are NOT included: Yahoo has no NSE futures data. Needs a broker API (e.g. Upstox) with a

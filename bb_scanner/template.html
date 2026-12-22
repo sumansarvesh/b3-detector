@@ -50,7 +50,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .pick button{min-width:44px;min-height:44px;font-size:16px}
 .pick label{flex:1}
 .bar{display:flex;gap:8px;align-items:center;margin:0 0 8px}
-.bar input{flex:1}
+.bar input{flex:1;min-width:0}
+#gcols{white-space:nowrap;font-size:13px;padding:0 10px}
+#gcols[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .count{font-size:13px;color:var(--mut);white-space:nowrap}
 .count b{color:var(--ink);font-size:16px}
 .sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--zone)}
@@ -233,6 +235,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
 
   <div class="bar no-print">
     <input type="search" id="q" placeholder="Search symbol" autocomplete="off" aria-label="Search symbol">
+    <button type="button" id="gcols" aria-pressed="false">Show 5M–1H columns</button>
     <span class="count"><b id="cnt">0</b> / <span id="tot">0</span></span>
   </div>
   <div class="sum" id="sum"></div>
@@ -295,6 +298,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <ul>
       <li>Shuru me list candle N ki lambai (high se low, close ke % me) ke hisaab se lagti hai: sabse chhoti candle pehle, badi baad me. Lagbhag barabar lambai (0.1% ke andar) wali candles me kam wick wali (bald) pehle. Kisi column par tap karne ke baad wapas isi kram ke liye "Reset to default" dabaiye.</li>
       <li>Column ke naam par tap: badhte kram, dobara tap: ghatte kram.</li>
+      <li>Table me shuru me sirf Symbol, Time, Price, R3-PP %, nateeje aur Labels dikhte hain. Search ke bagal wala "Show 5M–1H columns" button 5M, 15M aur 1H ke saare column ek saath kholta hai, dobara dabane par band. Gap aur VWAP ke column nahi hain, par gap filter aur S9 ka VWAP check pehle jaise kaam karte hain.</li>
       <li>Hare cell aapki setting pass karte hain. Labels me S9 (hara bullish, laal bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
       <li>Kisi row par tap karke us din ka chart aur har agli candle ka nateeja dekhiye.</li>
       <li>NIFTY, BANKNIFTY, SENSEX peeli row me sabse upar aate hain.</li>
@@ -339,27 +343,25 @@ const COLS=[
   {k:"s",t:"Symbol",txt:1},
   {k:"t",t:"Time",sub:"candle N",time:1},
   {k:"c",t:"Price",sub:"close N",d:2},
-  {k:"gap",t:"Gap %",sub:"open vs prev close",d:2,sign:1},
-  {k:"vw",t:"VWAP %",sub:"close vs VWAP",d:2,sign:1},
   {k:"r3",t:"R3-PP %",sub:"today",d:2},
-  {k:"sq5",t:"5M",sub:"Sq %",d:1,hit:"S5"},
-  {k:"bw5",t:"5M",sub:"BBW %",d:2},
-  {k:"fl5",t:"5M",sub:"Flat %",d:3,hit:"F5"},
-  {k:"pps5",t:"5M",sub:"PP-SMA %",d:3,hit:"P5"},
-  {k:"sq15",t:"15M",sub:"Sq %",d:1,hit:"S15"},
-  {k:"bw15",t:"15M",sub:"BBW %",d:2},
-  {k:"fl15",t:"15M",sub:"Flat %",d:3,hit:"F15"},
-  {k:"pps15",t:"15M",sub:"PP-SMA %",d:3,hit:"P15"},
-  {k:"sq1h",t:"1H",sub:"Sq %",d:1,hit:"S1H"},
-  {k:"bw1h",t:"1H",sub:"BBW %",d:2},
-  {k:"fl1h",t:"1H",sub:"Flat %",d:3,hit:"F1H"},
-  {k:"pps1h",t:"1H",sub:"PP-SMA %",d:3,hit:"P1H"},
+  {k:"sq5",grp:1,t:"5M",sub:"Sq %",d:1,hit:"S5"},
+  {k:"bw5",grp:1,t:"5M",sub:"BBW %",d:2},
+  {k:"fl5",grp:1,t:"5M",sub:"Flat %",d:3,hit:"F5"},
+  {k:"pps5",grp:1,t:"5M",sub:"PP-SMA %",d:3,hit:"P5"},
+  {k:"sq15",grp:1,t:"15M",sub:"Sq %",d:1,hit:"S15"},
+  {k:"bw15",grp:1,t:"15M",sub:"BBW %",d:2},
+  {k:"fl15",grp:1,t:"15M",sub:"Flat %",d:3,hit:"F15"},
+  {k:"pps15",grp:1,t:"15M",sub:"PP-SMA %",d:3,hit:"P15"},
+  {k:"sq1h",grp:1,t:"1H",sub:"Sq %",d:1,hit:"S1H"},
+  {k:"bw1h",grp:1,t:"1H",sub:"BBW %",d:2},
+  {k:"fl1h",grp:1,t:"1H",sub:"Flat %",d:3,hit:"F1H"},
+  {k:"pps1h",grp:1,t:"1H",sub:"PP-SMA %",d:3,hit:"P1H"},
   {k:"mfe",t:"Max fav %",sub:"after N",d:2,sign:1},
   {k:"mae",t:"Max adv %",sub:"after N",d:2,sign:1},
   {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
   {k:"nl",t:"Labels",lab:1}
 ];
-let D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="pri",sortDir=1,D5=null,D5IDX={},TM="all";
+let GCOLS=false,D5ERR=false,DATES=[],ND=0,STK=[],PART=null,DI=-1,START=10,rows=[],view=[],sortK="pri",sortDir=1,D5=null,D5IDX={},TM="all";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:DEF[id]};
 const ci=(id,a,b)=>Math.max(a,Math.min(b,Math.round(num(id))));
@@ -671,8 +673,9 @@ function render(){
     if(!fx||!fy)return fx===fy?a.s.localeCompare(b.s):fx?-1:1;
     return sortDir*(x-y)||a.s.localeCompare(b.s);
   });
-  $("hdr").innerHTML=COLS.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
-  $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+COLS.map(c=>{
+  const SC=COLS.filter(c=>!c.grp||GCOLS);
+  $("hdr").innerHTML=SC.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
+  $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+SC.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
     if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td>`;
     if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
@@ -859,6 +862,7 @@ for(const id of Object.keys(DEF))$(id).addEventListener("input",compute);
 for(const id of ["mode","side","g_on"])$(id).addEventListener("change",compute);
 for(const [id] of [...PRE,...MUST])$(id).addEventListener("change",compute);
 $("q").addEventListener("input",render);
+$("gcols").addEventListener("click",()=>{GCOLS=!GCOLS;$("gcols").setAttribute("aria-pressed",String(GCOLS));$("gcols").textContent=GCOLS?"Hide 5M–1H columns":"Show 5M–1H columns";render()});
 $("reset").addEventListener("click",()=>{
   for(const id in DEF)$(id).value=DEF[id];for(const id in SEL)$(id).value=SEL[id];
   for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;$("g_on").checked=false;
