@@ -293,7 +293,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <p>Home par do alag box hain: <b>Setup</b> (Show, Side, pre-breakout aur candle N ki shartein) aur <b>Settings and filters</b> (5M, 15M, 1H ki values aur gap filter). Dono ko unke Hide/Show se alag band ya khola ja sakta hai. 5M, 15M aur 1H ke liye alag squeeze ratio, lookback, flat % aur flat candles. Ratio 0.7 matlab band width apne average ke 70% se kam ho to squeeze. Max PP-SMA distance % khaali ho to band hai; value daalne par sirf wahi stocks aate hain jinka PP us timeframe ke 20 SMA ke itne paas hai.</p>
     <h3>4. Table</h3>
     <ul>
-      <li>Shuru me list <b>Size</b> ke hisaab se lagti hai: pehle sabse chhoti candle N wale stocks (Small), phir Medium, phir Big. Har group me pehle wo jinki candle me wick sabse kam hai (bald candle). Candle % = high se low ka farak, close ke % me. Wick % = candle me wick ka hissa. Small, Medium, Big us din ki list ko teen barabar hisson me baant kar bante hain.</li>
+      <li>Shuru me list candle N ki lambai (high se low, close ke % me) ke hisaab se lagti hai: sabse chhoti candle pehle, badi baad me. Lagbhag barabar lambai (0.1% ke andar) wali candles me kam wick wali (bald) pehle. Kisi column par tap karne ke baad wapas isi kram ke liye "Reset to default" dabaiye.</li>
       <li>Column ke naam par tap: badhte kram, dobara tap: ghatte kram.</li>
       <li>Hare cell aapki setting pass karte hain. Labels me S9 (hara bullish, laal bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
       <li>Kisi row par tap karke us din ka chart aur har agli candle ka nateeja dekhiye.</li>
@@ -339,9 +339,6 @@ const COLS=[
   {k:"s",t:"Symbol",txt:1},
   {k:"t",t:"Time",sub:"candle N",time:1},
   {k:"c",t:"Price",sub:"close N",d:2},
-  {k:"pri",t:"Size",sub:"candle N",size:1},
-  {k:"cs",t:"Candle %",sub:"high-low",d:2},
-  {k:"wk",t:"Wick %",sub:"of candle",d:0},
   {k:"gap",t:"Gap %",sub:"open vs prev close",d:2,sign:1},
   {k:"vw",t:"VWAP %",sub:"close vs VWAP",d:2,sign:1},
   {k:"r3",t:"R3-PP %",sub:"today",d:2},
@@ -658,16 +655,15 @@ function tmText(){return TM==="all"?"whole day":TM[0]==="f"?"5-min candle "+SLOT
 function compute(){
   if(!STK.length||DI<0)return;
   rows=scanDay(DI,TM,cfg());
-  // candle size groups: smallest third = Small, middle = Medium, largest = Big; inside a group, less wick first
-  const cs=rows.map(r=>r.cs).filter(isFinite).sort((a,b)=>a-b),n=cs.length,t1=n?cs[Math.floor((n-1)/3)]:0,t2=n?cs[Math.floor(2*(n-1)/3)]:0;
-  for(const r of rows){r.sz=!isFinite(r.cs)?2:r.cs<=t1?0:r.cs<=t2?1:2;r.pri=r.sz*1000+r.wk}
+  // default order: candle N length (high-low, % of close) smallest first; candles in the same 0.1% band: less wick first
+  for(const r of rows)r.pri=isFinite(r.cs)?Math.floor(r.cs/0.1)*1000+r.wk:1e9;
   $("cap").innerHTML=`Results: <span>${esc(dayText(DI))}</span> · ${tmText()}${PART&&DATES[DI]===PART.date?" (live)":""}`;
   render();
 }
 function render(){
   const q=$("q").value.trim().toUpperCase();
   view=rows.filter(r=>!q||r.s.includes(q));
-  const col=COLS.find(c=>c.k===sortK)||COLS[1];
+  const col=COLS.find(c=>c.k===sortK)||{k:"pri"};
   view.sort((a,b)=>{
     if(a.S.idx!==b.S.idx)return a.S.idx?-1:1;
     if(col.txt)return sortDir*a.s.localeCompare(b.s);
@@ -678,7 +674,6 @@ function render(){
   $("hdr").innerHTML=COLS.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
   $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+COLS.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
-    if(c.size)return `<td class="txt sz${r.sz}">${["Small","Medium","Big"][r.sz]}</td>`;
     if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td>`;
     if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
     const v=r[c.k];let cls=c.hit&&r.e.f[c.hit]?"hit":"";
