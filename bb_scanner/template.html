@@ -288,7 +288,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>Pre-breakout (N-1) + breakout (N):</b> the ticked conditions must pass at candle N-1 (default 15M squeeze + 15M flat), and candle N must close outside the Bollinger band. An up breakout counts only on a green candle (close above open), a down breakout only on a red candle.</li>
       <li><b>On a 5-min candle:</b> S9, breakout and squeeze/flat use that 5-min candle and the 5-min Bollinger band. 15M and 1H values come from the candle running at that time. VWAP comes from 5-min candles.</li>
       <li><b>S9 candle:</b> the range of the 15-min (or 5-min) candle, wicks included, holds both the 20 SMA and PP. A green candle closing above VWAP is a bullish S9; a red candle closing below VWAP is a bearish S9.</li>
-      <li><b>S9 BREAKOUT:</b> all S9 conditions, plus a close above the upper band (bullish) or below the lower band (bearish).</li>
+      <li><b>S9 BREAKOUT:</b> a green candle that closes above the upper band, the 20 SMA, PP and VWAP (bullish), or a red candle that closes below the lower band, the 20 SMA, PP and VWAP (bearish). The candle (wicks included) must cross at least one of the 20 SMA or PP; the S9 candle needs both.</li>
       <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes below R3 when bullish, or above S3 when bearish.</li>
       <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9 formed on the opposite side.</li>
       <li><b>Side:</b> both, bullish only or bearish only.</li>
@@ -321,7 +321,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>Breakout up:</b> the 11:00 candle opened 75.60 and closed 75.87, so it is green, and the close is above the upper band (75.80). Label: BO ↑ and PRE.</li>
       <li><b>Side = Both:</b> up and down signals both show. "Down only" would hide NHPC.</li>
       <li><b>S9:</b> the 11:00 candle ran from 75.52 to 75.92, so its range holds the 20 SMA (75.53) and PP (75.76). It is green and closed above VWAP (75.66). That makes it a bullish S9.</li>
-      <li><b>S9 BREAKOUT:</b> it is an S9 and it also closed above the upper band.</li>
+      <li><b>S9 BREAKOUT:</b> it is a green candle that closed (75.87) above the upper band (75.80), the 20 SMA (75.53), PP (75.76) and VWAP (75.66), and its range (75.52 to 75.92) crosses the 20 SMA and PP.</li>
       <li><b>S9 PERFECT:</b> it is an S9 BREAKOUT and it closed below R3 (78.29). Ticking "S9 PERFECT" under "Also needed at candle N" keeps NHPC in the list.</li>
       <li><b>S9 TRAP:</b> earlier that day the 09:30 candle was a bearish S9 (red, holding SMA and PP, close below VWAP). A later bullish S9 is on the opposite side, so the row also shows S9 TRAP.</li>
     </ul>
@@ -572,9 +572,12 @@ function evalAt(S,di,k,P,want){
   const pps5=a5?pd(a5.mid):NaN,pps15=pd(a.mid),pps1h=h?pd(h.mid):NaN;
   f.P5=isFinite(P.pps5)&&pps5<=P.pps5;f.P15=isFinite(P.pps15)&&pps15<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
   const s9=s9At(S,i,pp),vw=S.VW[i],hasVW=isFinite(vw);
-  const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
+  // S9 BREAKOUT: breakout candle (green above upper band / red below lower band), close also beyond 20 SMA, PP and VWAP,
+  // and the candle (wicks included) crosses at least one of 20 SMA or PP
+  const sm=b.mid[i],cr=(S.L[i]<=sm&&sm<=S.H[i])||(S.L[i]<=pp&&pp<=S.H[i]);
+  const s9b=!cr?0:dir===1&&c>sm&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<sm&&c<pp&&(!hasVW||c<vw)?-1:0;
   const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
-  return {S,di,i,k:kk,tf:15,min:570+15*kk,c,o:S.O[i],hi:S.H[i],lw:S.L[i],f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+  return {S,di,i,k:kk,tf:15,min:570+15*kk,c,o:S.O[i],hi:S.H[i],lw:S.L[i],f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:(s9!==0||s9b!==0)&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
 // candle N = 5-min candle j (0..8 = 09:20..10:00)
 function evalAt5(S,di,j,P,want){
@@ -598,10 +601,13 @@ function evalAt5(S,di,j,P,want){
   const pps5=pd(a5.mid),pps15=pd(a.mid),pps1h=h?pd(h.mid):NaN;
   f.P5=isFinite(P.pps5)&&pps5<=P.pps5;f.P15=isFinite(P.pps15)&&pps15<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
   const s9=s9At5(c5,E,i5,pp),vw=E.vw,hasVW=isFinite(vw);
-  const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
+  // S9 BREAKOUT: breakout candle (green above upper band / red below lower band), close also beyond 20 SMA, PP and VWAP,
+  // and the candle (wicks included) crosses at least one of 20 SMA or PP
+  const sm=b.mid[i5],cr=(E.l<=sm&&sm<=E.h)||(E.l<=pp&&pp<=E.h);
+  const s9b=!cr?0:dir===1&&c>sm&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<sm&&c<pp&&(!hasVW||c<vw)?-1:0;
   const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
   const kk=Math.floor(j/3),ii=S.pos[di*25+kk];
-  return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,o:E.o,hi:E.h,lw:E.l,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+  return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,o:E.o,hi:E.h,lw:E.l,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:(s9!==0||s9b!==0)&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
 const tlabel=e=>e.tf===5?SLOT5[e.j]:SLOT[e.k];
 function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
