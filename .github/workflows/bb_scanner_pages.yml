@@ -1,5 +1,5 @@
 # TPS Breakout Scanner — GitHub Pages par live dashboard
-# Market time (Mon–Fri) me har 15 min: Yahoo se NIFTY, BANKNIFTY, SENSEX aur F&O stocks ka 60 din ka
+# Market time (Mon–Fri) me 9:20 se 10:00 tak har 5 min, uske baad har 15 min: Yahoo se NIFTY, BANKNIFTY, SENSEX aur F&O stocks ka 60 din ka
 # 15-min (volume ke saath), 21 din ka 5-min data, aaj ki band ho chuki candles tak; phir site GitHub Pages par. Koi API key/secret nahi chahiye.
 # IST = UTC + 5:30, isliye cron UTC me hai. Dhyan: GitHub ka schedule kabhi kabhi 5–15 min
 # (kabhi zyada) late chalta hai, ya bheed me ek run chhoot bhi sakta hai.
@@ -7,8 +7,10 @@ name: TPS Breakout Scanner Live (Pages)
 
 on:
   schedule:
-    - cron: "2,17,32,47 4-9 * * 1-5"   # 9:32, 9:47 ... 15:17 IST
-    - cron: "2,17,47 10 * * 1-5"       # 15:32, 15:47 IST, aur 16:17 IST (poora din)
+    - cron: "52,57 3 * * 1-5"                    # 9:22, 9:27 IST (5-min candles)
+    - cron: "2,7,12,17,22,27,32,47 4 * * 1-5"    # 9:32 ... 10:02 har 5 min, phir 10:17 IST
+    - cron: "2,17,32,47 5-9 * * 1-5"             # 10:32, 10:47 ... 15:17 IST har 15 min
+    - cron: "2,17,47 10 * * 1-5"                 # 15:32, 15:47 IST, aur 16:17 IST (poora din)
   workflow_dispatch:                   # Actions tab → Run workflow se haath se
 
 permissions:

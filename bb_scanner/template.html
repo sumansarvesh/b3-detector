@@ -85,6 +85,9 @@ td.lab,td.txt{text-align:left;font-family:Inter,sans-serif}
 .chips button{min-height:36px;min-width:58px;padding:0 8px;font:500 13px Roboto,sans-serif;border-radius:6px}
 .chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .chips .wd{min-width:96px;font-family:Inter,sans-serif}
+.chips .cl{flex-basis:100%;font:600 12px Inter,sans-serif;color:var(--mut);margin:4px 0 0}
+.chips .c5{border-style:dashed}
+td small.tf{font:500 10px Inter,sans-serif;color:var(--mut);margin-left:3px}
 .cap{font:600 14px Inter,sans-serif;margin:0 0 6px;color:var(--ink)}
 .cap span{font-family:Roboto,sans-serif}
 .notes{font-size:12.5px;color:var(--mut);margin:10px 0 0}
@@ -140,7 +143,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <label>Date<select id="dt"></select></label>
     <button type="button" id="dnext" aria-label="Next day">▶</button>
   </div>
-  <div class="chips no-print" id="chips" role="group" aria-label="15-min candle"></div>
+  <div class="chips no-print" id="chips" role="group" aria-label="Candle time"></div>
 
   <details class="set no-print" id="setbox" open>
     <summary>Settings and filters <span id="sumtxt" class="hint" style="margin:0;flex:1;font-weight:400"></span></summary>
@@ -263,11 +266,12 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
   <div class="prose">
     <h2>How to use</h2>
     <h3>1. Date aur candle</h3>
-    <p>Home par date chuniye (◀ ▶ se ek din aage peechhe). Uske neeche chhote box me 15-min candle ka time dabaiye: 09:30 matlab 09:15 se 09:30 wali candle. "Whole day" par har stock ki us din ki pehli signal wali candle dikhti hai. Table ke upar "Results" line batati hai ki kis date aur candle ka nateeja hai.</p>
+    <p>Home par date chuniye (◀ ▶ se ek din aage peechhe). Uske neeche do line me time box hain. <b>5-min candles</b> (dashed box): 09:20 se 10:00 tak har 5 minute, 09:20 matlab 09:15 se 09:20 wali 5-min candle. <b>15-min candles</b>: 09:30 se 15:30 tak, 09:30 matlab 09:15 se 09:30 wali candle. "Whole day" par har stock ki us din ki pehli signal wali candle dikhti hai, 09:20 se 10:00 tak 5-min aur 15-min dono candles check karke, uske baad har 15-min candle. 5-min candle wali row me time ke saath "5m" likha aata hai. 5-min data sirf pichhle lagbhag 20 trading din ka hai. Table ke upar "Results" line batati hai ki kis date aur candle ka nateeja hai.</p>
     <h3>2. Setup</h3>
     <ul>
       <li><b>Pre-breakout (N-1) + breakout (N):</b> N-1 candle par tick ki hui shartein (default 15M squeeze + 15M flat), aur N candle ka close Bollinger band ke bahar.</li>
-      <li><b>S9 candle:</b> 15-min candle ki range (wick samet) me 20 SMA aur PP dono. Green candle VWAP ke upar close = bullish S9, red candle VWAP ke neeche close = bearish S9.</li>
+      <li><b>5-min candle par:</b> S9, breakout aur squeeze/flat usi 5-min candle aur 5-min Bollinger band se dekhe jaate hain. 15M aur 1H ki values us samay tak ki chalti hui candle se nikalti hain. VWAP 5-min candles se.</li>
+      <li><b>S9 candle:</b> 15-min (ya 5-min) candle ki range (wick samet) me 20 SMA aur PP dono. Green candle VWAP ke upar close = bullish S9, red candle VWAP ke neeche close = bearish S9.</li>
       <li><b>S9 BREAKOUT:</b> S9 ki saari shartein, aur close upper band ke upar (bullish) ya lower band ke neeche (bearish).</li>
       <li><b>S9 PERFECT:</b> S9 BREAKOUT, aur bullish me close R3 ke neeche, bearish me close S3 ke upar.</li>
       <li><b>S9 TRAP</b> (label): din ka pehla S9 ek taraf bana aur baad me ulti taraf ka S9 ban gaya.</li>
@@ -319,6 +323,7 @@ const PRE=[["p_s5","S5"],["p_f5","F5"],["p_s15","S15"],["p_f15","F15"],["p_s1h",
 const MUST=[["m_s9","S9"],["m_s9b","S9B"],["m_s9p","S9P"]];
 const PREDEF={p_s5:false,p_f5:false,p_s15:true,p_f15:true,p_s1h:false,p_f1h:false};
 const SLOT=Array.from({length:25},(_,k)=>{const m=570+15*k;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
+const SLOT5=Array.from({length:9},(_,j)=>{const m=560+5*j;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
 const COLS=[
   {k:"s",t:"Symbol",txt:1},
   {k:"t",t:"Time",sub:"candle N",time:1},
@@ -387,17 +392,28 @@ function prep(x){
       if(lc!==null)HC.push(lc);
     }
   }
-  return {s:x.n,idx:x.k==="idx",d:x.d.map(r=>r&&r.map(v=>v/100)),C,H,L,O,V,VW,pos,first,last,bslot,HC,hcnt,b:bandsFull(C),c5:null};
+  return {s:x.n,idx:x.k==="idx",vs,d:x.d.map(r=>r&&r.map(v=>v/100)),C,H,L,O,V,VW,pos,first,last,bslot,HC,hcnt,b:bandsFull(C),c5:null};
 }
 function prep5(j){
   D5=j.dates;D5IDX={};D5.forEach((d,i)=>D5IDX[d]=i);
-  const nd=D5.length,by={};
+  const nd=D5.length,by={},st={};for(const S of STK)st[S.s]=S;
   for(const x of j.s){
     const C=[],pos=new Int32Array(nd*75).fill(-1);let p=null,cur=-1;
     const slot=new Array(nd*75).fill(null);
     x.m.forEach((v,i)=>{if(v===null)return;p=p===null?v:p+v;slot[x.o+i]=p/100});
     for(let k=0;k<nd*75;k++){if(k%75===0)cur=-1;if(slot[k]!==null){C.push(slot[k]);cur=C.length-1}pos[k]=cur}
-    by[x.n]={C,pos,b:bandsFull(C)};
+    // first 9 candles of each day (09:20..10:00) with open, high, low, volume and VWAP
+    const E={},vs=st[x.n]?st[x.n].vs:0,e=x.e||[],ev=x.ev;let q=0,day=-1,pv=0,vv=0,tps=0,nt=0;
+    for(let k=0;k<nd*75;k++){
+      if(slot[k]===null||k%75>=9)continue;
+      if(3*q+2>=e.length)break;
+      const d=Math.floor(k/75);if(d!==day){day=d;pv=0;vv=0;tps=0;nt=0}
+      const c=slot[k],h=c+e[3*q+1]/100,l=c-e[3*q+2]/100,vol=ev&&vs?ev[q]*vs:0;
+      const tp=(h+l+c)/3;pv+=tp*vol;vv+=vol;tps+=tp;nt++;
+      // Yahoo gives the 09:15-09:20 candle no volume: until volume comes, average typical price stands in for VWAP; indices have no VWAP
+      E[k]={o:c+e[3*q]/100,h,l,c,v:vol,vw:vv>0?pv/vv:ev?tps/nt:NaN};q++;
+    }
+    by[x.n]={C,pos,b:bandsFull(C),E};
   }
   for(const S of STK)S.c5=by[S.s]||null;
 }
@@ -430,6 +446,34 @@ function st5(S,di,k,L,N){
   const i=S.c5.pos[d5*75+3*k+2];if(i<0)return null;
   return stArr(S.c5.b,i,L,N);
 }
+// BB stats from a close series t (last value = current price)
+function stSeries(t,L,N){
+  const T=t.length,up=[],mid=[],lo=[],bw=[];
+  for(let p=19;p<T;p++){let s=0;for(let j=p-19;j<=p;j++)s+=t[j];const m=s/20;let v=0;for(let j=p-19;j<=p;j++)v+=(t[j]-m)**2;const sd=Math.sqrt(v/20);mid.push(m);up.push(m+2*sd);lo.push(m-2*sd);bw.push(4*sd/m)}
+  const n=bw.length;if(n<Math.max(L,N))return null;
+  let avg=0;for(let j=n-L;j<n;j++)avg+=bw[j];avg/=L;
+  let fl=0;for(const a of [up,mid,lo]){let mx=-Infinity,mn=Infinity,s=0;for(let j=n-N;j<n;j++){mx=Math.max(mx,a[j]);mn=Math.min(mn,a[j]);s+=a[j]}fl=Math.max(fl,(mx-mn)/Math.abs(s/N)*100)}
+  return {sq:(1-bw[n-1]/avg)*100,bw:bw[n-1]*100,fl,mid:mid[n-1]};
+}
+// 15M state at the end of 5-min slot j (0..8): the finished 15M candle, or the running one with the 5-min close
+function st15at5(S,di,j,price,L,N){
+  const kd=Math.floor((j+1)/3);
+  if((j+1)%3===0){const i=S.pos[di*25+kd-1];if(i>=0&&S.bslot[i]===di*25+kd-1)return stArr(S.b,i,L,N)}
+  let last=kd>0?S.pos[di*25+kd-1]:-1;
+  for(let d=di-1;last<0&&d>=0;d--)last=S.last[d];
+  const T=19+Math.max(L,N);if(last<0||last-T+2<0)return null;
+  const t=S.C.slice(last-T+2,last+1);t.push(price);return stSeries(t,L,N);
+}
+// 1H state during the first hour (09:15-10:15) with the 5-min close as the running hourly close
+function stHat5(S,di,price,L,N){
+  const base=S.hcnt[di*7],T=19+Math.max(L,N);if(base+1<T)return null;
+  const t=S.HC.slice(base-T+1,base);t.push(price);return stSeries(t,L,N);
+}
+function statesAt5(S,di,j,i5,P,w5,w15,wH){
+  const c5=S.c5,price=c5.C[i5],a5=w5?stArr(c5.b,i5,P.l5,P.n5):null;
+  if(j<0){const pd=di-1;if(pd<0)return {a5,a:null,h:null};const li=S.last[pd];return {a5,a:w15&&li>=0?stArr(S.b,li,P.l15,P.n15):null,h:wH?stH(S,pd,24,P.l1h,P.n1h):null}}
+  return {a5,a:w15?st15at5(S,di,j,price,P.l15,P.n15):null,h:wH?stHat5(S,di,price,P.l1h,P.n1h):null};
+}
 function flags(a5,a,h,P){return {S5:!!a5&&a5.sq>(1-P.r5)*100,F5:!!a5&&a5.fl<P.f5,S15:!!a&&a.sq>(1-P.r15)*100,F15:!!a&&a.fl<P.f15,S1H:!!h&&h.sq>(1-P.r1h)*100,F1H:!!h&&h.fl<P.f1h}}
 const needs5=t=>t[1]==="S5"||t[1]==="F5",needs15=t=>t[1]==="S15"||t[1]==="F15",needsH=t=>t[1]==="S1H"||t[1]==="F1H";
 
@@ -443,10 +487,23 @@ function s9At(S,i,pp){
   if(c<S.O[i]&&(!h||c<vw))return -1;
   return 0;
 }
-// S9 TRAP: the day's first S9 is followed (up to bar `upto`) by an S9 on the other side
+// S9 on a 5-min candle (first 9 candles of the day)
+function s9At5(c5,E,i5,pp){
+  if(!isFinite(pp)||!E)return 0;const m=c5.b.mid[i5];
+  if(!(E.l<=m&&m<=E.h&&E.l<=pp&&pp<=E.h))return 0;
+  const h=isFinite(E.vw);
+  if(E.c>E.o&&(!h||E.c>E.vw))return 1;
+  if(E.c<E.o&&(!h||E.c<E.vw))return -1;
+  return 0;
+}
+// S9 TRAP: the day's first S9 (5-min 09:20-10:00 and 15-min candles, in time order) is followed,
+// up to minute `upto`, by an S9 on the other side
 function trapAt(S,di,pp,upto){
-  let first=0;
-  for(let j=S.first[di];j<=upto;j++){const v=s9At(S,j,pp);if(!v)continue;if(!first)first=v;else if(v===-first)return true}
+  const ev=[];
+  if(S.c5&&D5){const d5=D5IDX[DATES[di]];if(d5!==undefined)for(let j=0;j<9;j++){const key=d5*75+j,E=S.c5.E[key];if(E)ev.push([560+5*j,1,s9At5(S.c5,E,S.c5.pos[key],pp)])}}
+  if(S.first[di]>=0)for(let i=S.first[di];i<=S.last[di];i++)ev.push([570+15*(S.bslot[i]%25),0,s9At(S,i,pp)]);
+  ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  let first=0;for(const [m,,v] of ev){if(m>upto)break;if(!v)continue;if(!first)first=v;else if(v===-first)return true}
   return false;
 }
 function evalAt(S,di,k,P,want){
@@ -471,8 +528,36 @@ function evalAt(S,di,k,P,want){
   const s9=s9At(S,i,pp),vw=S.VW[i],hasVW=isFinite(vw);
   const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
   const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
-  return {S,di,i,k:kk,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+  return {S,di,i,k:kk,tf:15,min:570+15*kk,c,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
+// candle N = 5-min candle j (0..8 = 09:20..10:00)
+function evalAt5(S,di,j,P,want){
+  const c5=S.c5;if(!c5||!D5)return null;
+  const d5=D5IDX[DATES[di]];if(d5===undefined)return null;
+  const key=d5*75+j,E=c5.E[key];if(!E)return null;
+  const i5=c5.pos[key];if(i5<1)return null;
+  const st=statesAt5(S,di,j,i5,P,true,true,true),a5=st.a5,a=st.a,h=st.h;if(!a5||!a)return null;
+  const f=flags(a5,a,h,P);
+  const b=c5.b,c=E.c,dir=c>b.up[i5]?1:c<b.lo[i5]?-1:0;
+  let pre=true;
+  if(want.pre.length){
+    const s=statesAt5(S,di,j-1,i5-1,P,want.pre.some(needs5),want.pre.some(needs15),want.pre.some(needsH));
+    const fp=flags(s.a5,s.a,s.h,P);pre=want.pre.every(t=>fp[t[1]]);
+  }
+  const prev=di>0?S.d[di-1]:null;
+  let r3=NaN,pp=NaN,R3=NaN,S3=NaN,gap=NaN;
+  if(prev){const [H,Lo,C]=prev;pp=(H+Lo+C)/3;R3=H+2*(pp-Lo);S3=Lo-2*(H-pp);r3=(R3-pp)/pp*100;
+    const E0=c5.E[d5*75],op=E0?E0.o:S.first[di]>=0?S.O[S.first[di]]:NaN;gap=(op-C)/C*100}
+  const pd=m=>isFinite(pp)&&m!==undefined&&isFinite(m)?Math.abs(pp-m)/pp*100:NaN;
+  const pps5=pd(a5.mid),pps15=pd(a.mid),pps1h=h?pd(h.mid):NaN;
+  f.P5=isFinite(P.pps5)&&pps5<=P.pps5;f.P15=isFinite(P.pps15)&&pps15<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
+  const s9=s9At5(c5,E,i5,pp),vw=E.vw,hasVW=isFinite(vw);
+  const s9b=s9===1&&dir===1?1:s9===-1&&dir===-1?-1:0;
+  const s9p=s9b===1&&c<R3?1:s9b===-1&&c>S3?-1:0;
+  const kk=Math.floor(j/3),ii=S.pos[di*25+kk];
+  return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:s9!==0&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+}
+const tlabel=e=>e.tf===5?SLOT5[e.j]:SLOT[e.k];
 function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
 function passes(e,mode,side,must,want){
   if(mode==="pb"&&!(e.pre&&sideOk(e.dir,side)))return false;
@@ -494,29 +579,46 @@ function passes(e,mode,side,must,want){
 }
 // direction used for results: breakout direction, else S9 direction
 const sigDir=(e,mode)=>mode==="s9"?(e.s9||e.dir):mode==="s9b"?(e.s9b||e.dir):mode==="s9p"?(e.s9p||e.dir):(e.dir||e.s9);
-function result(S,i,dir,di){
-  const lastI=S.last[di];if(i>=lastI||!dir)return null;
-  const c0=S.C[i];let mfe=-Infinity,mae=Infinity;
-  for(let j=i+1;j<=lastI;j++){
-    const fav=dir>0?(S.H[j]-c0)/c0*100:(c0-S.L[j])/c0*100,adv=dir>0?(S.L[j]-c0)/c0*100:(c0-S.H[j])/c0*100;
+// candles after signal candle N on the same day: [label,high,low,close]
+function laterBars(S,e){
+  const di=e.di,out=[];
+  if(e.tf===5){
+    const c5=S.c5,d5=D5IDX[DATES[di]];
+    for(let j=e.j+1;j<9;j++){const E=c5.E[d5*75+j];if(E)out.push([SLOT5[j]+" (5m)",E.h,E.l,E.c])}
+    if(S.first[di]>=0)for(let i=S.first[di];i<=S.last[di];i++){const k=S.bslot[i]%25;if(k>=3)out.push([SLOT[k],S.H[i],S.L[i],S.C[i]])}
+  }else for(let j=e.i+1;j<=S.last[di];j++)out.push([SLOT[S.bslot[j]%25],S.H[j],S.L[j],S.C[j]]);
+  return out;
+}
+function resultE(S,e,dir){
+  if(!dir)return null;const bars=laterBars(S,e);if(!bars.length)return null;
+  const c0=e.c;let mfe=-Infinity,mae=Infinity;
+  for(const [,h,l] of bars){
+    const fav=dir>0?(h-c0)/c0*100:(c0-l)/c0*100,adv=dir>0?(l-c0)/c0*100:(c0-h)/c0*100;
     mfe=Math.max(mfe,fav);mae=Math.min(mae,adv);
   }
-  return {mfe,mae,end:(S.C[lastI]-c0)/c0*100*dir};
+  return {mfe,mae,end:(bars[bars.length-1][3]-c0)/c0*100*dir};
 }
 function cfg(){return {P:params(),mode:$("mode").value,side:$("side").value,want:{pre:PRE.filter(t=>$(t[0]).checked)},must:MUST.filter(t=>$(t[0]).checked)}}
 // scan one day; tv = "all" or slot number
 function scanDay(di,tv,C){
-  const out=[],lastK=PART&&DATES[di]===PART.date?PART.k:24;
+  const live=PART&&DATES[di]===PART.date,lastK=live?PART.k:24,lastJ=live?PART.k5:8;
+  const has5=!!(D5&&D5IDX[DATES[di]]!==undefined),out=[];tv=String(tv);
   for(const S of STK){
     let e=null;
-    const tryK=k=>{const x=evalAt(S,di,k,C.P,C.want);if(x)x.P=C.P;return x&&passes(x,C.mode,C.side,C.must,C.want)?x:null};
+    const fin=x=>{if(x)x.P=C.P;return x&&passes(x,C.mode,C.side,C.must,C.want)?x:null};
+    const tryK=k=>fin(evalAt(S,di,k,C.P,C.want)),tryJ=j=>fin(evalAt5(S,di,j,C.P,C.want));
     if(tv==="all"){
-      if(C.mode==="all")e=tryK(lastK);
-      else for(let k=0;k<=lastK&&!e;k++){e=tryK(k);if(e&&e.k!==k)e=null}
-    }else e=tryK(Math.min(+tv,lastK));
+      if(C.mode==="all")e=lastK>=0?tryK(lastK):has5&&lastJ>=0?tryJ(lastJ):null;
+      // time order: 15-min candles all day, 5-min candles 09:20..10:00 (15-min first when both end together)
+      else for(let m=560;m<=930&&!e;m+=5){
+        if(m>=570&&(m-570)%15===0){const k=(m-570)/15;if(k<=lastK){e=tryK(k);if(e&&e.k!==k)e=null}}
+        if(!e&&has5&&m<=600){const j=(m-560)/5;if(j<=lastJ)e=tryJ(j)}
+      }
+    }else if(tv[0]==="f"){const j=+tv.slice(1);if(has5&&j<=lastJ)e=tryJ(j)}
+    else if(lastK>=0)e=tryK(Math.min(+tv,lastK));
     if(!e)continue;
-    const dir=sigDir(e,C.mode),res=result(S,e.i,dir,di);
-    const r={S,e,dir,s:S.s,t:e.k,c:S.C[e.i],gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
+    const dir=sigDir(e,C.mode),res=resultE(S,e,dir);
+    const r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.tf,c:e.c,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
       sq5:e.a5?e.a5.sq:NaN,bw5:e.a5?e.a5.bw:NaN,fl5:e.a5?e.a5.fl:NaN,
       sq15:e.a.sq,bw15:e.a.bw,fl15:e.a.fl,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,
       mfe:res?res.mfe:NaN,mae:res?res.mae:NaN,end:res?res.end:NaN,tags:[]};
@@ -525,7 +627,7 @@ function scanDay(di,tv,C){
     if(e.s9p)r.tags.push(["S9 PERFECT"+st,e.s9p>0?"s9p":"s9pd"]);
     else if(e.s9b)r.tags.push(["S9 BREAKOUT"+st,e.s9b>0?"s9bu":"s9bd"]);
     else if(e.s9===1)r.tags.push(["S9"+st,"s9u"]);else if(e.s9===-1)r.tags.push(["S9"+st,"s9d"]);
-    e.trap=trapAt(S,di,e.pp,tv==="all"?S.last[di]:e.i);
+    e.trap=trapAt(S,di,e.pp,tv==="all"?9999:e.min);
     if(e.trap)r.tags.push(["S9 TRAP","trap"]);
     if(e.dir===1)r.tags.push(["BO ↑",""]);if(e.dir===-1)r.tags.push(["BO ↓","dn"]);
     if(e.pre&&C.want.pre.length)r.tags.push(["PRE","pre"]);
@@ -538,10 +640,11 @@ function scanDay(di,tv,C){
 }
 
 // ---------- home ----------
+function tmText(){return TM==="all"?"whole day":TM[0]==="f"?"5-min candle "+SLOT5[+TM.slice(1)]:"15-min candle "+SLOT[+TM]}
 function compute(){
   if(!STK.length||DI<0)return;
   rows=scanDay(DI,TM,cfg());
-  $("cap").innerHTML=`Results: <span>${esc(dayText(DI))}</span> · ${TM==="all"?"whole day":"candle "+SLOT[+TM]}${PART&&DATES[DI]===PART.date?" (live)":""}`;
+  $("cap").innerHTML=`Results: <span>${esc(dayText(DI))}</span> · ${tmText()}${PART&&DATES[DI]===PART.date?" (live)":""}`;
   render();
 }
 function render(){
@@ -558,7 +661,7 @@ function render(){
   $("hdr").innerHTML=COLS.map(c=>`<th data-k="${c.k}" tabindex="0" class="${c.k===sortK?"on":""}">${c.t}${c.sub?`<small>${c.sub}</small>`:""}<span class="ar">${c.k===sortK?(sortDir>0?" ▲":" ▼"):""}</span></th>`).join("");
   $("body").innerHTML=view.map((r,ix)=>`<tr data-ix="${ix}" tabindex="0"${r.S.idx?' class="idx"':""}>`+COLS.map(c=>{
     if(c.txt)return `<td>${esc(r.s)}</td>`;
-    if(c.time)return `<td>${SLOT[r.t]}</td>`;
+    if(c.time)return `<td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td>`;
     if(c.lab)return `<td class="lab">${r.tags.map(t=>`<span class="tag ${t[1]}">${t[0]}</span>`).join("")}</td>`;
     const v=r[c.k];let cls=c.hit&&r.e.f[c.hit]?"hit":"";
     if(c.sign&&isFinite(v))cls=v>0?"pos":v<0?"neg":"";
@@ -589,13 +692,13 @@ function strikeStep(s,p){
 }
 function renderOptions(){
   const list=view.filter(r=>r.dir!==0);
-  $("opsum").innerHTML=list.length?`<span>CE side <b>${list.filter(r=>r.dir>0).length}</b></span><span>PE side <b>${list.filter(r=>r.dir<0).length}</b></span><span>${esc(dayText(DI))} · ${TM==="all"?"whole day":"candle "+SLOT[+TM]}</span>`:"";
+  $("opsum").innerHTML=list.length?`<span>CE side <b>${list.filter(r=>r.dir>0).length}</b></span><span>PE side <b>${list.filter(r=>r.dir<0).length}</b></span><span>${esc(dayText(DI))} · ${tmText()}</span>`:"";
   $("opbody").innerHTML=list.map(r=>{
     const S=r.S,e=r.e,prev=S.d[e.di-1];
     let tgt=NaN;if(prev){const [H,L]=prev;tgt=r.dir>0?H+2*(e.pp-L):L-2*(H-e.pp)}
-    const step=strikeStep(S.s,r.c),atm=Math.round(r.c/step)*step,stop=r.dir>0?S.b.lo[e.i]:S.b.up[e.i];
+    const step=strikeStep(S.s,r.c),atm=Math.round(r.c/step)*step,stop=e.tf===5?(r.dir>0?S.c5.b.lo[e.i5]:S.c5.b.up[e.i5]):(r.dir>0?S.b.lo[e.i]:S.b.up[e.i]);
     const m=$("mode").value,sig=e.s9p&&m==="s9p"?(e.s9p>0?"S9 PERFECT ↑":"S9 PERFECT ↓"):e.s9b&&(m==="s9b"||m==="s9p")?(e.s9b>0?"S9 BREAKOUT ↑":"S9 BREAKOUT ↓"):e.s9&&(m==="s9"||!e.dir)?(e.s9>0?"S9 bull":"S9 bear"):(e.dir>0?"BO ↑":"BO ↓");
-    return `<tr${S.idx?' class="idx"':""}><td>${esc(S.s)}</td><td class="txt">${sig}</td><td>${SLOT[r.t]}</td><td>${fmt(r.c,2)}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"CE":"PE"}</td><td>${step<1?atm.toFixed(1):fmt(atm,step%1?1:0)}</td><td>${fmt(e.pp,2)}</td><td>${fmt(tgt,2)}</td><td>${fmt((tgt-r.c)/r.c*100*r.dir,2)}</td><td>${fmt(stop,2)}</td></tr>`;
+    return `<tr${S.idx?' class="idx"':""}><td>${esc(S.s)}</td><td class="txt">${sig}</td><td>${r.tl}${r.tf===5?'<small class="tf">5m</small>':""}</td><td>${fmt(r.c,2)}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"CE":"PE"}</td><td>${step<1?atm.toFixed(1):fmt(atm,step%1?1:0)}</td><td>${fmt(e.pp,2)}</td><td>${fmt(tgt,2)}</td><td>${fmt((tgt-r.c)/r.c*100*r.dir,2)}</td><td>${fmt(stop,2)}</td></tr>`;
   }).join("");
   $("opmsg").textContent=list.length?"":"No up or down signal in the Home view right now.";
 }
@@ -609,14 +712,14 @@ async function runBacktest(){
     $("bprog").textContent=`Scanning ${DATES[di]} (${di-from+1} of ${to-from+1})…`;
     await new Promise(ok=>setTimeout(ok,0));
     const rs=scanDay(di,"all",C).filter(r=>r.dir!==0);
-    for(const r of rs)all.push({di,s:r.s,idx:r.S.idx,t:r.t,dir:r.dir,end:r.end,mfe:r.mfe,mae:r.mae,c:r.c});
+    for(const r of rs)all.push({di,s:r.s,idx:r.S.idx,t:r.t,tl:r.tl+(r.tf===5?" 5m":""),dir:r.dir,end:r.end,mfe:r.mfe,mae:r.mae,c:r.c});
     const res=rs.filter(r=>isFinite(r.end));
     days.push({di,n:rs.length,up:rs.filter(r=>r.dir>0).length,dn:rs.filter(r=>r.dir<0).length,win:res.length?res.filter(r=>r.end>0).length/res.length*100:NaN,end:avg(res.map(r=>r.end))});
   }
   $("bprog").textContent="";bRunning=false;$("brun").disabled=false;
   const res=all.filter(r=>isFinite(r.end)),win=res.filter(r=>r.end>0).length;
   const sideStats=d=>{const x=res.filter(r=>r.dir===d);return x.length?`${x.length} · win ${Math.round(x.filter(r=>r.end>0).length/x.length*100)}% · avg ${fmt(avg(x.map(r=>r.end)),2)}%`:"none"};
-  const bySlot=Array.from({length:25},(_,k)=>{const x=res.filter(r=>r.t===k);return {k,n:x.length,win:x.length?x.filter(r=>r.end>0).length/x.length*100:0,end:avg(x.map(r=>r.end))}}).filter(x=>x.n);
+  const bySlot=[...new Map(res.slice().sort((a,b)=>a.t-b.t).map(r=>[r.tl,r.t])).keys()].map(tl=>{const x=res.filter(r=>r.tl===tl);return {tl,n:x.length,win:x.length?x.filter(r=>r.end>0).length/x.length*100:0,end:avg(x.map(r=>r.end))}});
   const maxN=Math.max(1,...bySlot.map(x=>x.n));
   const setLine=esc(settingsLine());
   $("bout").innerHTML=`
@@ -630,14 +733,14 @@ async function runBacktest(){
   </div>
   <p class="hint">Up: ${sideStats(1)}. Down: ${sideStats(-1)}.</p>
   <h3>By signal time</h3>
-  ${bySlot.map(x=>`<div class="barrow"><span>${SLOT[x.k]}</span><div class="tr"><div class="fl" style="width:${x.n/maxN*100}%"></div></div><span>${x.n} · win ${Math.round(x.win)}%</span></div>`).join("")||'<p class="hint">No signals.</p>'}
+  ${bySlot.map(x=>`<div class="barrow"><span>${x.tl}</span><div class="tr"><div class="fl" style="width:${x.n/maxN*100}%"></div></div><span>${x.n} · win ${Math.round(x.win)}%</span></div>`).join("")||'<p class="hint">No signals.</p>'}
   <h3>By day</h3>
   <div class="wrap" style="max-height:360px"><table class="st"><thead><tr><th>Date</th><th>Signals</th><th>Up</th><th>Down</th><th>Win %</th><th>Avg end %</th></tr></thead><tbody>
   ${days.slice().reverse().map(d=>`<tr><td>${esc(DATES[d.di])}</td><td>${d.n}</td><td>${d.up}</td><td>${d.dn}</td><td>${fmt(d.win,0)}</td><td class="${d.end>0?"pos":d.end<0?"neg":""}">${fmt(d.end,2)}</td></tr>`).join("")}
   </tbody></table></div>
   <h3>All signals${all.length>400?" (latest 400)":""}</h3>
   <div class="wrap" style="max-height:420px"><table class="st"><thead><tr><th>Symbol</th><th>Date</th><th>Time</th><th>Side</th><th>Price</th><th>End %</th><th>Max fav %</th><th>Max adv %</th></tr></thead><tbody>
-  ${all.slice().reverse().slice(0,400).map(r=>`<tr${r.idx?' class="idx"':""}><td>${esc(r.s)}</td><td>${esc(DATES[r.di])}</td><td>${SLOT[r.t]}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"Up":"Down"}</td><td>${fmt(r.c,2)}</td><td class="${r.end>0?"pos":r.end<0?"neg":""}">${fmt(r.end,2)}</td><td>${fmt(r.mfe,2)}</td><td>${fmt(r.mae,2)}</td></tr>`).join("")}
+  ${all.slice().reverse().slice(0,400).map(r=>`<tr${r.idx?' class="idx"':""}><td>${esc(r.s)}</td><td>${esc(DATES[r.di])}</td><td>${r.tl}</td><td class="${r.dir>0?"pos":"neg"}">${r.dir>0?"Up":"Down"}</td><td>${fmt(r.c,2)}</td><td class="${r.end>0?"pos":r.end<0?"neg":""}">${fmt(r.end,2)}</td><td>${fmt(r.mfe,2)}</td><td>${fmt(r.mae,2)}</td></tr>`).join("")}
   </tbody></table></div>`;
 }
 $("brun").addEventListener("click",runBacktest);
@@ -648,16 +751,16 @@ function openSheet(r){
   if(!r)return;
   shown=r;const S=r.S,e=r.e,di=e.di,dir=r.dir;
   $("shTitle").textContent=S.s+(e.s9p?"  S9 PERFECT":e.s9b?"  S9 BREAKOUT":e.s9?(e.s9>0?"  S9 bullish":"  S9 bearish"):"")+(e.dir>0?"  ↑ breakout":e.dir<0?"  ↓ breakdown":"")+(e.trap?"  · S9 TRAP":"");
-  $("shMeta").textContent=`${dayText(di)} · candle N ${SLOT[e.k]} · close ${fmt(S.C[e.i],2)}`+(isFinite(e.vw)?` · VWAP ${fmt(e.vw,2)}%`:"")+(dir?"":" · no signal, moves shown from this close");
-  const res=result(S,e.i,dir,di);
+  $("shMeta").textContent=`${dayText(di)} · candle N ${tlabel(e)}${e.tf===5?" (5-min)":" (15-min)"} · close ${fmt(e.c,2)}`+(isFinite(e.vw)?` · VWAP ${fmt(e.vw,2)}%`:"")+(dir?"":" · no signal, moves shown from this close");
+  const res=resultE(S,e,dir);
   $("shKpi").innerHTML=res?`<div>Max fav<b>${fmt(res.mfe,2)}%</b></div><div>Max adv<b>${fmt(res.mae,2)}%</b></div><div>End<b>${fmt(res.end,2)}%</b></div>`:
     `<div>15M squeeze<b>${fmt(e.a.sq,1)}%</b></div><div>15M flat<b>${fmt(e.a.fl,3)}%</b></div><div>15M PP-SMA<b>${fmt(e.pps15,3)}%</b></div>`;
-  const c0=S.C[e.i],sgn=dir||1,l=S.last[di];
+  const c0=e.c,sgn=dir||1;
   let best=-Infinity,worst=Infinity,html="";
-  for(let j=e.i+1;j<=l;j++){
-    const mv=(S.C[j]-c0)/c0*100*sgn,fav=sgn>0?(S.H[j]-c0)/c0*100:(c0-S.L[j])/c0*100,adv=sgn>0?(S.L[j]-c0)/c0*100:(c0-S.H[j])/c0*100;
+  for(const [lb,bh,bl,bc] of laterBars(S,e)){
+    const mv=(bc-c0)/c0*100*sgn,fav=sgn>0?(bh-c0)/c0*100:(c0-bl)/c0*100,adv=sgn>0?(bl-c0)/c0*100:(c0-bh)/c0*100;
     best=Math.max(best,fav);worst=Math.min(worst,adv);
-    html+=`<tr><td>${SLOT[S.bslot[j]%25]}</td><td>${fmt(S.C[j],2)}</td><td class="${mv>0?"pos":mv<0?"neg":""}">${fmt(mv,2)}</td><td class="pos">${fmt(best,2)}</td><td class="neg">${fmt(worst,2)}</td></tr>`;
+    html+=`<tr><td>${lb}</td><td>${fmt(bc,2)}</td><td class="${mv>0?"pos":mv<0?"neg":""}">${fmt(mv,2)}</td><td class="pos">${fmt(best,2)}</td><td class="neg">${fmt(worst,2)}</td></tr>`;
   }
   $("shRows").innerHTML=html||`<tr><td colspan="5">No later candle on this day yet.</td></tr>`;
   $("sheet").hidden=false;drawChart();$("shClose").focus();
@@ -674,7 +777,7 @@ function drawChart(){
   if(isFinite(pp)){mn=Math.min(mn,pp);mx=Math.max(mx,pp)}
   const padL=4,padR=56,padT=8,padB=20,n=idx.length,cw=(W-padL-padR)/n;
   const y=v=>padT+(mx-v)/(mx-mn||1)*(Hh-padT-padB),x=p=>padL+cw*(p+.5);
-  let s=`<rect x="${x(idx.indexOf(e.i))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#5b626c" opacity=".18"/>`;
+  let s=idx.indexOf(e.i)>=0?`<rect x="${x(idx.indexOf(e.i))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#5b626c" opacity=".18"/>`:"";
   if(f>from)s+=`<line x1="${padL+cw*(f-from)}" x2="${padL+cw*(f-from)}" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" opacity=".25"/>`;
   for(const key of ["up","mid","lo"]){const pts=idx.map((j,p)=>`${x(p).toFixed(1)},${y(S.b[key][j]).toFixed(1)}`).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="#8a93a8" stroke-width="${key==="mid"?1.6:1}"/>`}
   const vpts=idx.map((j,p)=>j>=f&&isFinite(S.VW[j])?`${x(p).toFixed(1)},${y(S.VW[j]).toFixed(1)}`:null).filter(Boolean).join(" ");
@@ -701,20 +804,24 @@ addEventListener("hashchange",showPage);showPage();
 
 // ---------- date / time ----------
 function dayText(di){const dt=new Date(DATES[di]+"T12:00:00");return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
-function maxSlot(){return PART&&DATES[DI]===PART.date?PART.k:24}
+function liveTill(){const a=PART.k>=0?SLOT[PART.k]:"",b=PART.k5>=0?SLOT5[PART.k5]:"";return a>b?a:b}
 function fillTimes(){
-  const m=maxSlot();if(TM!=="all"&&+TM>m)TM="all";
-  $("chips").innerHTML=`<button type="button" class="wd" data-k="all" aria-pressed="${TM==="all"}">Whole day</button>`+SLOT.slice(0,m+1).map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===TM}">${t}</button>`).join("");
+  const live=PART&&DATES[DI]===PART.date,m=live?PART.k:24,m5=live?PART.k5:8,has5=!!(D5&&D5IDX[DATES[DI]]!==undefined);
+  if(TM!=="all"&&(TM[0]==="f"?!has5||+TM.slice(1)>m5:+TM>m))TM="all";
+  let h=`<button type="button" class="wd" data-k="all" aria-pressed="${TM==="all"}">Whole day</button>`;
+  if(has5&&m5>=0)h+=`<span class="cl">5-min candles</span>`+SLOT5.slice(0,m5+1).map((t,j)=>`<button type="button" class="c5" data-k="f${j}" aria-pressed="${"f"+j===TM}">${t}</button>`).join("");
+  if(m>=0)h+=`<span class="cl">15-min candles</span>`+SLOT.slice(0,m+1).map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===TM}">${t}</button>`).join("");
+  $("chips").innerHTML=h;
 }
 function setDay(i){
   DI=Math.max(START,Math.min(ND-1,i));$("dt").value=String(DI);
   const live=PART&&DATES[DI]===PART.date;
-  $("dlabel").textContent=live?`Live: ${dayText(DI)}, till ${SLOT[PART.k]}`:`Data: ${dayText(DI)}`;
+  $("dlabel").textContent=live?`Live: ${dayText(DI)}, till ${liveTill()}`:`Data: ${dayText(DI)}`;
   $("dlabel").classList.toggle("live",!!live);
   $("dprev").disabled=DI<=START;$("dnext").disabled=DI>=ND-1;
   fillTimes();setTime();
 }
-function setTime(){for(const b of $("chips").children)b.setAttribute("aria-pressed",String(b.dataset.k===TM));compute()}
+function setTime(){for(const b of $("chips").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.k===TM));compute()}
 $("dt").addEventListener("change",()=>setDay(+$("dt").value));
 $("dprev").addEventListener("click",()=>setDay(DI-1));
 $("dnext").addEventListener("click",()=>setDay(DI+1));
@@ -777,7 +884,7 @@ async function load(again){
   const keepDate=again&&DI>=0?DATES[DI]:null,wasLatest=DI===ND-1;
   DATES=j.dates;ND=DATES.length;
   STK=j.s.map(prep);
-  PART=null;if(j.partial&&j.partial.date){const k=SLOT.indexOf(j.partial.till);PART={date:j.partial.date,k:k<0?24:k}}
+  PART=null;if(j.partial&&j.partial.date){const k=j.partial.till?SLOT.indexOf(j.partial.till):-1,k5=j.partial.till5?SLOT5.indexOf(j.partial.till5):k>=2?8:k>=0?3*k+2:-1;PART={date:j.partial.date,k,k5}}
   START=Math.min(10,ND-1);
   const opts=DATES.map((t,i)=>{if(i<START)return"";const dt=new Date(t+"T12:00:00");return `<option value="${i}">${esc(dt.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" ("+dt.toLocaleDateString("en-GB",{weekday:"short"})+")"+(PART&&PART.date===t?" live":""))}</option>`}).reverse().join("");
   $("dt").innerHTML=opts;$("bfrom").innerHTML=opts;$("bto").innerHTML=opts;
@@ -785,7 +892,7 @@ async function load(again){
   let di=ND-1;if(keepDate&&!wasLatest){const x=DATES.indexOf(keepDate);if(x>=0)di=x}
   setDay(di);
   // 5-min data loads after the table is on screen
-  try{const t5=await getText("data5.json",false);prep5(JSON.parse(t5));compute()}catch(e){}
+  try{const t5=await getText("data5.json",false);prep5(JSON.parse(t5));fillTimes();setTime()}catch(e){}
   if(shown){const s=shown.S.s;closeSheet();const r2=rows.find(r=>r.s===s);if(r2)openSheet(r2)}
 }
 async function poll(){

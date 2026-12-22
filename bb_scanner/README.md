@@ -50,6 +50,12 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
 - S9 TRAP (label) = the day's first S9 is later followed by an S9 on the opposite side (up to candle N, whole day = full day).
 - Gap filter (off by default): hides symbols whose day open vs previous close exceeds the gap % box.
 - PP-SMA distance box for 5M, 15M and 1H; blank = off. No PDF button (user asked to remove it on 22 Dec).
+- 5-min candles 09:20..10:00 (v5, 22 Dec): data5.json carries OHLC ("e") and volume ("ev") for the first 9 5-min candles
+  of each day. On those candles the page checks S9 / breakout / squeeze on the 5-min candle and 5-min BB; 15M and 1H
+  use the running candle with the 5-min close. Whole day = 5-min 09:20..10:00 plus every 15-min candle, in time order.
+  Yahoo gives the 09:15-09:20 candle zero volume (also left out of the first 15-min candle), so at 09:20 the page uses
+  the average typical price as VWAP. --intraday also counts a day as live once 5-min candles close (partial.till5).
+  The GitHub workflow runs every 5 min 09:22..10:02 IST, then every 15 min.
 - Theme is light graphite (v4, 22 Dec). Time picker is a row of small boxes, not a dropdown.
 - PP, R3, S3 from the previous session's daily H/L/C. Index rows (k:"idx") are pinned on top and shaded yellow.
 - Index current-month futures are NOT included: Yahoo has no NSE futures data. Needs a broker API (e.g. Upstox) with a

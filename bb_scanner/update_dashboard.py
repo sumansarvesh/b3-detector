@@ -16,7 +16,10 @@ data.json v3:
          "x":[open-previous close (first bar: open-close), high-close, close-low  x100, per non-null bar], "vs":volume scale, "vol":[volume/vs per non-null bar],
          "d":[[H,L,C] x100 | null per date]}]}
   25 slots per date: 15-min bars starting 9:15..15:15 (labelled by end time 9:30..15:30).
-data5.json: {"v":3,"dates":[...last ~20],"s":[{"n","o","m"}]} with 75 slots per date (5-min bars 9:15..15:25).
+data5.json: {"v":3,"dates":[...last ~20],"s":[{"n","o","m","e","ev"?}]} with 75 slots per date (5-min bars 9:15..15:25).
+  "e": [open-close, high-close, close-low] x100 for each non-null bar in the first 9 slots of a day (09:15..09:55,
+  labelled 09:20..10:00), in slot order; "ev": volume/vs (same vs as data.json) for those bars.
+  partial may also carry "till5" (label of the last closed 5-min candle up to 10:00).
 """
 import json, os, sys, subprocess, urllib.parse, datetime, shutil, math
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +33,8 @@ INDICES = {"NIFTY": "^NSEI", "BANKNIFTY": "^NSEBANK", "SENSEX": "^BSESN"}
 ALT = {"ICICILIFE": ["ICICILIFE", "ICICIPRULI"], "TMPV": ["TMPV", "TATAMOTORS"], "LTM": ["LTM", "LTIM"],
        "ETERNAL": ["ETERNAL", "ZOMATO"]}
 SLOTLBL = [f"{(570 + 15 * k) // 60:02d}:{(570 + 15 * k) % 60:02d}" for k in range(25)]
+SLOT5LBL = [f"{(560 + 5 * j) // 60:02d}:{(560 + 5 * j) % 60:02d}" for j in range(9)]
+EARLY5 = 9          # 5-min candles checked with OHLC: 09:20..10:00
 
 def curl_json(url):
     r = subprocess.run(["curl", "-s", "-m", "30", "-A", "Mozilla/5.0", url], capture_output=True, text=True)
@@ -140,12 +145,13 @@ def build(out_dir, intraday=False):
                       if n >= 0.8 * len(stocks) and (d < today or now_min >= 960))
     live = None
     if intraday and today not in finished and now.weekday() < 5:
-        n_live = sum(1 for s in stocks if any(closed15(k) for k in P[s][0].get(today, {})))
+        n_live = sum(1 for s in stocks if any(closed15(k) for k in P[s][0].get(today, {}))
+                     or any(closed5(k) for k in P[s][1].get(today, {}) if k < EARLY5))
         if n_live >= 0.8 * len(stocks):
             live = today
     dates = (finished + ([live] if live else []))[-KEEP:]
     dates5 = dates[-KEEP5:]
-    S, S5, till_k = [], [], -1
+    S, S5, till_k, till_j = [], [], -1, -1
     for sym in syms:
         if sym not in P:
             continue
@@ -185,15 +191,30 @@ def build(out_dir, intraday=False):
             b = b5.get(d, {})
             if d == live:
                 b = {k: v for k, v in b.items() if closed5(k)}
+                early = [k for k in b if k < EARLY5]
+                if early:
+                    till_j = max(till_j, max(early))
             slots5 += [b.get(k) for k in range(75)]
         o5, m5, _ = encode_closes(slots5)
-        S5.append({"n": sym, "o": o5, "m": m5})
+        r5 = {"n": sym, "o": o5, "m": m5, "e": []}
+        ev = []
+        for idx, v in enumerate(slots5):
+            if v is not None and idx % 75 < EARLY5:
+                c, op, h, l, vol = v
+                r5["e"] += [op - c, h - c, c - l]
+                ev.append(vol)
+        if "vs" in rec and any(ev):
+            r5["ev"] = [int(round(v / rec["vs"])) for v in ev]
+        S5.append(r5)
     obj = {"v": 3, "dates": dates, "s": S}
     meta = {"updated": now.strftime("%Y-%m-%d %H:%M IST"), "latest": dates[-1], "stocks": len(stocks),
             "indices": [s for s in INDICES if s in P], "failed": failed, "mode": "intraday" if intraday else "daily"}
     if live:
-        obj["partial"] = {"date": live, "till": SLOTLBL[max(till_k, 0)], "updated": now.strftime("%H:%M")}
-        meta["live_till"] = obj["partial"]["till"]
+        obj["partial"] = {"date": live, "till": SLOTLBL[till_k] if till_k >= 0 else None, "updated": now.strftime("%H:%M")}
+        if till_j >= 0:
+            obj["partial"]["till5"] = SLOT5LBL[till_j]
+        tl = [t for t in (obj["partial"]["till"], obj["partial"].get("till5")) if t]
+        meta["live_till"] = max(tl) if tl else None
     for name, o_ in (("data.json", obj), ("data5.json", {"v": 3, "dates": dates5, "s": S5}), ("meta.json", meta)):
         tmp = os.path.join(out_dir, name + ".tmp")
         with open(tmp, "w") as fh:
