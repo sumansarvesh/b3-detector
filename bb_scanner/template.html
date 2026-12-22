@@ -94,6 +94,8 @@ td small.tf{font:500 10px Inter,sans-serif;color:var(--mut);margin-left:3px}
 .cap{font:600 14px Inter,sans-serif;margin:0 0 6px;color:var(--ink)}
 .cap span{font-family:Roboto,sans-serif}
 .exfig{margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.exchart{width:100%;height:auto;display:block;color:var(--ink)}.exl{font:11px Roboto,sans-serif;fill:currentColor}.exfig figcaption{font-size:12px;color:var(--mut);margin-top:6px}.prose .n{font-family:Roboto,sans-serif;font-weight:600}
+.prose h3.pt{color:#d33a2f;text-decoration:underline;text-decoration-color:light-dark(#000,#e9eaec);text-decoration-thickness:2px;text-underline-offset:4px}
+.prose h4.exh{font:600 15px Inter,sans-serif;margin:14px 0 6px}
 td.sz0{color:var(--hitink);font-weight:600}td.sz2{color:var(--mut)}
 .notes{font-size:12.5px;color:var(--mut);margin:10px 0 0}
 .notes p{margin:4px 0}
@@ -279,23 +281,22 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
 <section id="pg-how-to-use" hidden>
   <div class="prose">
     <h2>How to use</h2>
-    <h3>1. Date aur candle</h3>
-    <p>Home par date chuniye (◀ ▶ se ek din aage peechhe). Uske neeche do line me time box hain. <b>5-min candles</b> (dashed box): 09:20 se 10:00 tak har 5 minute, 09:20 matlab 09:15 se 09:20 wali 5-min candle. <b>15-min candles</b>: 09:30 se 15:30 tak, 09:30 matlab 09:15 se 09:30 wali candle. "Whole day" par har stock ki us din ki pehli signal wali candle dikhti hai, 09:20 se 10:00 tak 5-min aur 15-min dono candles check karke, uske baad har 15-min candle. 5-min candle wali row me time ke saath "5m" likha aata hai. 5-min data sirf pichhle lagbhag 20 trading din ka hai. Table ke upar "Results" line batati hai ki kis date aur candle ka nateeja hai.</p>
-    <h3>2. Setup</h3>
+    <h3 class="pt">1. Date and candle</h3>
+    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are two rows of time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. <b>Whole day</b> shows each stock's first signal candle of the day, checking both 5-min and 15-min candles from 09:20 to 10:00 and every 15-min candle after that. A row from a 5-min candle shows "5m" next to its time. 5-min data covers only about the last 20 trading days. The results line above the table shows which date and candle you are looking at.</p>
+    <h3 class="pt">2. Setup</h3>
     <ul>
-      <li><b>Pre-breakout (N-1) + breakout (N):</b> N-1 candle par tick ki hui shartein (default 15M squeeze + 15M flat), aur N candle ka close Bollinger band ke bahar. Upar ka breakout tabhi gina jata hai jab candle hari ho (close open se upar), neeche ka breakdown tabhi jab candle laal ho.</li>
-      <li><b>5-min candle par:</b> S9, breakout aur squeeze/flat usi 5-min candle aur 5-min Bollinger band se dekhe jaate hain. 15M aur 1H ki values us samay tak ki chalti hui candle se nikalti hain. VWAP 5-min candles se.</li>
-      <li><b>S9 candle:</b> 15-min (ya 5-min) candle ki range (wick samet) me 20 SMA aur PP dono. Green candle VWAP ke upar close = bullish S9, red candle VWAP ke neeche close = bearish S9.</li>
-      <li><b>S9 BREAKOUT:</b> S9 ki saari shartein, aur close upper band ke upar (bullish) ya lower band ke neeche (bearish).</li>
-      <li><b>S9 PERFECT:</b> S9 BREAKOUT, aur bullish me close R3 ke neeche, bearish me close S3 ke upar.</li>
-      <li><b>S9 TRAP</b> (label): din ka pehla S9 ek taraf bana aur baad me ulti taraf ka S9 ban gaya.</li>
-      <li><b>Side:</b> dono, sirf bullish ya sirf bearish.</li>
-      <li><b>Also needed at candle N:</b> S9, S9 BREAKOUT ya S9 PERFECT tick karke Show ke saath jodiye.</li>
-      <li><b>Gap filter:</b> "Hide gap up / down" tick karne par jin stocks ka open pichhle close se diye gaye % se zyada upar ya neeche khula, wo hat jaate hain.</li>
+      <li><b>Pre-breakout (N-1) + breakout (N):</b> the ticked conditions must pass at candle N-1 (default 15M squeeze + 15M flat), and candle N must close outside the Bollinger band. An up breakout counts only on a green candle (close above open), a down breakout only on a red candle.</li>
+      <li><b>On a 5-min candle:</b> S9, breakout and squeeze/flat use that 5-min candle and the 5-min Bollinger band. 15M and 1H values come from the candle running at that time. VWAP comes from 5-min candles.</li>
+      <li><b>S9 candle:</b> the range of the 15-min (or 5-min) candle, wicks included, holds both the 20 SMA and PP. A green candle closing above VWAP is a bullish S9; a red candle closing below VWAP is a bearish S9.</li>
+      <li><b>S9 BREAKOUT:</b> all S9 conditions, plus a close above the upper band (bullish) or below the lower band (bearish).</li>
+      <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes below R3 when bullish, or above S3 when bearish.</li>
+      <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9 formed on the opposite side.</li>
+      <li><b>Side:</b> both, bullish only or bearish only.</li>
+      <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to add it to the Show choice.</li>
     </ul>
-    <h3>3. Settings</h3>
-    <p>Home par do alag box hain: <b>Setup</b> (Show, Side, pre-breakout aur candle N ki shartein) aur <b>Settings and filters</b> (5M, 15M, 1H ki values aur gap filter). Dono ko unke Hide/Show se alag band ya khola ja sakta hai. 5M, 15M aur 1H ke liye alag squeeze ratio, lookback, flat % aur flat candles. Ratio 0.7 matlab band width apne average ke 70% se kam ho to squeeze. Max PP-SMA distance % khaali ho to band hai; value daalne par sirf wahi stocks aate hain jinka PP us timeframe ke 20 SMA ke itne paas hai.</p>
-    <h3>Example: NHPC on 22 Dec 2026 (in English)</h3>
+    <h3 class="pt">3. Settings and filters</h3>
+    <p>Home has two separate boxes: <b>Setup</b> (Show, Side, pre-breakout and candle N conditions) and <b>Settings and filters</b> (5M, 15M, 1H values and the gap filter). Each has its own Hide/Show. 5M, 15M and 1H each have their own squeeze ratio, lookback, flat % and flat candles. A ratio of 0.7 means squeeze when the band width is below 70% of its average. Max PP-SMA distance %: leave it blank to switch it off; type a value to keep only stocks whose PP is that close to the 20 SMA of that timeframe. <b>Gap filter:</b> tick "Hide gap up / down" to remove stocks that opened more than the given % above or below the previous close.</p>
+    <h4 class="exh">Example: NHPC on 22 Dec 2026</h4>
     <p>This is a real signal from the page, using the default Setup and Settings. Pick 22 Dec 2026 and tap the 15-min box <b>11:00</b> to see it.</p>
     <figure class="exfig"><svg viewBox="0 0 640 260" class="exchart" role="img" aria-label="NHPC 15-minute chart on 22 Dec 2026 with Bollinger bands and PP line"><rect x="120.0" y="10" width="22.8" height="226" fill="#5b626c" opacity=".16"/><text x="131.4" y="20" text-anchor="middle" class="exl">N-1</text><rect x="142.8" y="10" width="22.8" height="226" fill="#1a9e4b" opacity=".16"/><text x="154.2" y="20" text-anchor="middle" class="exl">N</text><polyline points="17.4,182.4 40.2,173.9 63.0,170.7 85.8,167.5 108.6,167.5 131.4,166.4 154.2,160.0 177.0,153.5 199.8,146.0 222.6,120.3 245.4,112.8 268.2,109.6 291.0,109.6 313.8,109.6 336.6,107.5 359.4,107.5 382.2,98.9 405.0,94.6 427.8,85.0 450.6,80.7 473.4,76.4 496.2,70.0 519.0,62.5 541.8,42.1 564.6,32.5" fill="none" stroke="#8a93a8" stroke-width="1"/><polyline points="17.4,198.5 40.2,197.4 63.0,195.3 85.8,194.2 108.6,192.1 131.4,191.0 154.2,188.9 177.0,186.7 199.8,183.5 222.6,177.1 245.4,173.9 268.2,171.7 291.0,170.7 313.8,169.6 336.6,167.5 359.4,166.4 382.2,161.0 405.0,157.8 427.8,151.4 450.6,147.1 473.4,141.7 496.2,138.5 519.0,133.2 541.8,125.7 564.6,118.2" fill="none" stroke="#8a93a8" stroke-width="1.6"/><polyline points="17.4,214.6 40.2,219.9 63.0,221.0 85.8,219.9 108.6,217.8 131.4,215.6 154.2,217.8 177.0,221.0 199.8,221.0 222.6,234.9 245.4,236.0 268.2,233.9 291.0,232.8 313.8,229.6 336.6,228.5 359.4,225.3 382.2,223.1 405.0,221.0 427.8,217.8 450.6,213.5 473.4,207.1 496.2,206.0 519.0,204.9 541.8,209.2 564.6,204.9" fill="none" stroke="#8a93a8" stroke-width="1"/><line x1="6" x2="576" y1="164.2" y2="164.2" stroke="currentColor" stroke-dasharray="4 3" opacity=".7"/><text x="580" y="168.2" class="exl">PP 75.76</text><line x1="17.4" x2="17.4" y1="143.9" y2="207.1" stroke="#d33a2f"/><rect x="10.3" y="189.9" width="14.1" height="9.6" fill="#d33a2f"/><line x1="40.2" x2="40.2" y1="155.7" y2="215.6" stroke="#1a9e4b"/><rect x="33.1" y="160.0" width="14.1" height="39.6" fill="#1a9e4b"/><line x1="63.0" x2="63.0" y1="145.0" y2="174.9" stroke="#d33a2f"/><rect x="55.9" y="160.0" width="14.1" height="10.7" fill="#d33a2f"/><line x1="85.8" x2="85.8" y1="162.1" y2="180.3" stroke="#d33a2f"/><rect x="78.7" y="170.7" width="14.1" height="4.3" fill="#d33a2f"/><line x1="108.6" x2="108.6" y1="167.5" y2="197.4" stroke="#d33a2f"/><rect x="101.5" y="170.7" width="14.1" height="16.1" fill="#d33a2f"/><line x1="131.4" x2="131.4" y1="176.0" y2="192.1" stroke="#1a9e4b"/><rect x="124.3" y="181.4" width="14.1" height="4.3" fill="#1a9e4b"/><line x1="154.2" x2="154.2" y1="147.1" y2="189.9" stroke="#1a9e4b"/><rect x="147.1" y="152.5" width="14.1" height="28.9" fill="#1a9e4b"/><line x1="177.0" x2="177.0" y1="127.8" y2="165.3" stroke="#d33a2f"/><rect x="169.9" y="148.2" width="14.1" height="2.1" fill="#d33a2f"/><line x1="199.8" x2="199.8" y1="127.8" y2="158.9" stroke="#d33a2f"/><rect x="192.7" y="138.5" width="14.1" height="4.3" fill="#d33a2f"/><line x1="222.6" x2="222.6" y1="80.7" y2="143.9" stroke="#1a9e4b"/><rect x="215.5" y="80.7" width="14.1" height="58.9" fill="#1a9e4b"/><line x1="245.4" x2="245.4" y1="71.1" y2="123.5" stroke="#d33a2f"/><rect x="238.3" y="87.1" width="14.1" height="35.3" fill="#d33a2f"/><line x1="268.2" x2="268.2" y1="119.3" y2="158.9" stroke="#d33a2f"/><rect x="261.1" y="122.5" width="14.1" height="27.8" fill="#d33a2f"/><line x1="291.0" x2="291.0" y1="142.8" y2="177.1" stroke="#d33a2f"/><rect x="283.9" y="155.7" width="14.1" height="13.9" fill="#d33a2f"/><line x1="313.8" x2="313.8" y1="154.6" y2="179.2" stroke="#1a9e4b"/><rect x="306.7" y="166.4" width="14.1" height="4.3" fill="#1a9e4b"/><line x1="336.6" x2="336.6" y1="139.6" y2="171.7" stroke="#1a9e4b"/><rect x="329.5" y="147.1" width="14.1" height="23.6" fill="#1a9e4b"/><line x1="359.4" x2="359.4" y1="142.8" y2="172.8" stroke="#d33a2f"/><rect x="352.3" y="147.1" width="14.1" height="21.4" fill="#d33a2f"/><line x1="382.2" x2="382.2" y1="103.2" y2="176.0" stroke="#1a9e4b"/><rect x="375.1" y="105.3" width="14.1" height="63.2" fill="#1a9e4b"/><line x1="405.0" x2="405.0" y1="102.1" y2="148.2" stroke="#d33a2f"/><rect x="397.9" y="105.3" width="14.1" height="17.1" fill="#d33a2f"/><line x1="427.8" x2="427.8" y1="61.4" y2="131.0" stroke="#1a9e4b"/><rect x="420.7" y="82.8" width="14.1" height="39.6" fill="#1a9e4b"/><line x1="450.6" x2="450.6" y1="65.7" y2="100.0" stroke="#d33a2f"/><rect x="443.5" y="74.3" width="14.1" height="25.7" fill="#d33a2f"/><line x1="473.4" x2="473.4" y1="94.6" y2="112.8" stroke="#1a9e4b"/><rect x="466.3" y="95.7" width="14.1" height="4.3" fill="#1a9e4b"/><line x1="496.2" x2="496.2" y1="79.6" y2="94.6" stroke="#1a9e4b"/><rect x="489.1" y="94.6" width="14.1" height="1.0" fill="#1a9e4b"/><line x1="519.0" x2="519.0" y1="77.5" y2="100.0" stroke="#1a9e4b"/><rect x="511.9" y="79.6" width="14.1" height="15.0" fill="#1a9e4b"/><line x1="541.8" x2="541.8" y1="11.1" y2="79.6" stroke="#1a9e4b"/><rect x="534.7" y="19.6" width="14.1" height="60.0" fill="#1a9e4b"/><line x1="564.6" x2="564.6" y1="10.0" y2="46.4" stroke="#d33a2f"/><rect x="557.5" y="18.6" width="14.1" height="22.5" fill="#d33a2f"/><text x="17.4" y="254" text-anchor="middle" class="exl">09:30</text><text x="154.2" y="254" text-anchor="middle" class="exl">11:00</text><text x="291.0" y="254" text-anchor="middle" class="exl">12:30</text><text x="427.8" y="254" text-anchor="middle" class="exl">14:00</text><text x="564.6" y="254" text-anchor="middle" class="exl">15:30</text><text x="580" y="36.5" class="exl">Upper</text><text x="580" y="122.2" class="exl">SMA 20</text><text x="580" y="208.9" class="exl">Lower</text></svg><figcaption>NHPC, 15-min candles, 22 Dec 2026. Grey lines are the Bollinger bands (20, 2), dashed line is PP. N-1 = 10:45 candle, N = 11:00 candle.</figcaption></figure>
     <p><b>Step 1, PP and R3 (from the previous session).</b> On 21 Dec NHPC had high 76.68, low 74.95, close 75.64. So PP = (76.68 + 74.95 + 75.64) / 3 = <span class="n">75.76</span>, R3 = <span class="n">78.29</span>, S3 = <span class="n">73.10</span>. R3-PP % = <span class="n">3.35</span>.</p>
@@ -318,25 +319,25 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>S9 TRAP:</b> earlier that day the 09:30 candle was a bearish S9 (red, holding SMA and PP, close below VWAP). A later bullish S9 is on the opposite side, so the row also shows S9 TRAP.</li>
     </ul>
     <p><b>Step 4, what happened after N.</b> From the 11:00 close of 75.87 to the end of the day: Max fav <span class="n">+1.75%</span> (high 77.20), Max adv <span class="n">-0.33%</span>, End <span class="n">+1.37%</span> (close 76.91). Tap the NHPC row on Home to see every later candle.</p>
-    <h3>4. Table</h3>
+    <h3 class="pt">4. Table</h3>
     <ul>
-      <li>Shuru me list candle N ki lambai (high se low, close ke % me) ke hisaab se lagti hai: sabse chhoti candle pehle, badi baad me. Lagbhag barabar lambai (0.1% ke andar) wali candles me kam wick wali (bald) pehle. Kisi column par tap karne ke baad wapas isi kram ke liye "Reset to default" dabaiye.</li>
-      <li>Column ke naam par tap: badhte kram, dobara tap: ghatte kram.</li>
-      <li>Table me shuru me sirf Symbol, Time, Price, R3-PP %, nateeje aur Labels dikhte hain. Search ke bagal wala "Show 5M–1H columns" button 5M, 15M aur 1H ke saare column ek saath kholta hai, dobara dabane par band. Gap aur VWAP ke column nahi hain, par gap filter aur S9 ka VWAP check pehle jaise kaam karte hain.</li>
-      <li>Hare cell aapki setting pass karte hain. Labels me S9 (hara bullish, laal bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
-      <li>Kisi row par tap karke us din ka chart aur har agli candle ka nateeja dekhiye.</li>
-      <li>NIFTY, BANKNIFTY, SENSEX peeli row me sabse upar aate hain.</li>
+      <li>By default the list is ordered by the length of candle N (high minus low, as % of close), shortest first. Among candles of about the same length (within 0.1%), the one with less wick (bald candle) comes first. After sorting by a column, press "Reset to default" to get this order back.</li>
+      <li>Tap a column name to sort low to high; tap again for high to low.</li>
+      <li>At first the table shows only Symbol, Time, Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
+      <li>Green cells pass your settings. Labels: S9 (green bullish, red bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
+      <li>Tap a row to see that day's chart and the result of every later candle.</li>
+      <li>NIFTY, BANKNIFTY and SENSEX appear on top in yellow rows.</li>
     </ul>
-    <h3>5. Options aur Backtest</h3>
-    <p><b>Options</b> page Home ke signals ko CE/PE side, approx ATM strike aur PP, R3/S3 levels ke saath dikhata hai. <b>Backtest</b> page Home ki setting ko kai dinon par chala kar win %, average move aur samay ke hisaab se nateeja deta hai.</p>
-    <h3>6. Data</h3>
-    <p>Data Yahoo Finance se aata hai. Har trading din shaam 4:15 PM ke baad poora din judta hai. GitHub wale page par market time me har 15 min nayi band candles aati hain. "Live … till HH:MM" ka matlab hai us time tak ki candles poori ho chuki hain.</p>
-    <h3>7. Dhyan rakhein</h3>
+    <h3 class="pt">5. Options and Backtest</h3>
+    <p>The <b>Options</b> page shows Home's signals with CE/PE side, an approximate ATM strike and PP, R3/S3 levels. The <b>Backtest</b> page runs Home's settings over many days and gives win %, average move and results by signal time.</p>
+    <h3 class="pt">6. Data</h3>
+    <p>Data comes from Yahoo Finance. The full day is added after 4:15 PM on each trading day. On the GitHub page, during market hours, new closed candles arrive every 5 minutes from 09:20 to 10:00 and every 15 minutes after that. "Live … till HH:MM" means candles up to that time are complete.</p>
+    <h3 class="pt">7. Keep in mind</h3>
     <ul>
-      <li>Index ke current month future ka data Yahoo par nahi milta, isliye abhi sirf spot index hain.</li>
-      <li>Index spot par volume nahi hota, isliye unka S9 bina VWAP ke banta hai aur label me * lagta hai.</li>
-      <li>VWAP 15-min candles se banta hai, isliye Kite ke VWAP se thoda alag ho sakta hai.</li>
-      <li>Ye sirf scan ke signals hain, buy ya sell ki salah nahi.</li>
+      <li>Current-month index futures data is not available on Yahoo, so only spot indices are shown for now.</li>
+      <li>Index spot has no volume, so its S9 is checked without VWAP and the label shows *.</li>
+      <li>VWAP is built from 15-min and 5-min candles, and Yahoo gives no volume for the 09:15-09:20 candle, so it can differ a little from Kite's VWAP.</li>
+      <li>These are scan signals only, not buy or sell advice.</li>
     </ul>
   </div>
 </section>
