@@ -304,6 +304,9 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <ul>
       <li><b>15M squeeze ratio 0.7, lookback 20:</b> the band width must be below 70% of its average over the last 20 candles, which means Squeeze % above 30. At 10:45 the width was 0.61% and Squeeze % was <span class="n">61.3</span>, so it passes.</li>
       <li><b>15M flat % below 0.2, flat candles 8:</b> over the last 8 candles, each band (upper, middle, lower) moved less than 0.2%. At 10:45 the biggest move was <span class="n">0.196%</span>, so it passes.</li>
+      <li><b>For a tighter squeeze, lower the Squeeze ratio.</b> 0.7 needs Squeeze % above 30; 0.6 needs above 40; 0.5 needs above 50. NHPC (61.3) passes at 0.6 but not at 0.35 (needs above 65). A higher ratio such as 0.8 (above 20) lets looser squeezes in. A longer Squeeze lookback compares the width with a longer average.</li>
+      <li><b>For a flatter base, lower "Flat % below" or raise "Flat candles".</b> 0.15 instead of 0.2 means the bands must move less; NHPC (0.196%) would then drop out. 10 flat candles instead of 8 means the bands must stay flat for longer. A higher Flat % or fewer candles lets less flat stocks in.</li>
+      <li>Tighter settings give fewer stocks; looser settings give more.</li>
       <li><b>5M and 1H boxes:</b> they are only used when you tick 5M or 1H squeeze/flat in Setup. The default uses 15M only.</li>
       <li><b>Max PP-SMA distance % (blank = off):</b> at 11:00 PP was 75.76 and the 15M 20 SMA was 75.53, a distance of <span class="n">0.30%</span>. If you type 0.3 NHPC stays; if you type 0.2 it is hidden.</li>
       <li><b>Gap filter:</b> NHPC opened at 75.52 against the 21 Dec close of 75.64, a gap of <span class="n">-0.16%</span>. With "Hide gap up / down" ticked and 1%, it still shows.</li>
