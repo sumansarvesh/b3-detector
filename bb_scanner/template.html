@@ -240,7 +240,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
 
   <div class="bar no-print">
     <input type="search" id="q" placeholder="Search symbol" autocomplete="off" aria-label="Search symbol">
-    <button type="button" id="gcols" aria-pressed="false">Show 5M–1H columns</button>
+    <button type="button" id="gcols" aria-pressed="false">Show 1H and Day columns</button>
     <span class="count"><b id="cnt">0</b> / <span id="tot">0</span></span>
   </div>
   <div class="sum" id="sum"></div>
@@ -284,7 +284,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
   <div class="prose">
     <h2>How to use</h2>
     <h3 class="pt">1. Date and candle</h3>
-    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are the time boxes. <b>5-min candles</b> (light blue, dashed): every 5 minutes from 09:20 to 10:00; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. The first box, <b>5·10·15</b> (Ladder 09:30, the default), shows only stocks where the chosen setup forms on all three first candles of the day: the 5-min candle (09:15 to 09:20), the 10-min candle (09:15 to 09:25) and the 15-min candle (09:15 to 09:30), all on the same side. It is checked when the 15-min candle closes at 09:30. The 10-min candle is built from the first two 5-min candles. Ladder works only for 09:30 and only on dates with 5-min data. Ladder rows carry the label LADDER 5·10·15. 5-min data covers only about the last 20 trading days. <b>1-hour candles</b> (light yellow, next to the 5·10·15 box): 10:15 to 15:15; 10:15 means the 1-hour candle from 09:15 to 10:15. On these boxes everything is checked on 1-hour candles only: Bollinger bands, 20 SMA, breakout, S9, S9 BREAKOUT, S9 PERFECT, S9 TRAP and TRAPBOOM (after the first 15-min candle). Any squeeze or flatness tick uses the 1-hour candle before N with the 1H settings. PP, R3 and S3 come from the previous week's high, low and close (weekly PP), not the previous day. VWAP is the day's VWAP at the end of the hour. The short 15:15 to 15:30 candle has no box. The results line above the table shows which date and candle you are looking at.</p>
+    <p>Pick a date on Home (◀ ▶ move one day back or forward). Below it are the time boxes. <b>5-min candles</b> (light blue, dashed, at the start of the candle row): only 09:20 and 09:25; 09:20 means the 5-min candle from 09:15 to 09:20. <b>15-min candles</b>: 09:30 to 15:30; 09:30 means the candle from 09:15 to 09:30. The first box, <b>5·10·15</b> (Ladder 09:30, the default), shows only stocks where the chosen setup forms on all three first candles of the day: the 5-min candle (09:15 to 09:20), the 10-min candle (09:15 to 09:25) and the 15-min candle (09:15 to 09:30), all on the same side. It is checked when the 15-min candle closes at 09:30. The 10-min candle is built from the first two 5-min candles. Ladder works only for 09:30 and only on dates with 5-min data. Ladder rows carry the label LADDER 5·10·15. 5-min data covers only about the last 20 trading days. <b>1-hour candles</b> (light yellow, next to the 5·10·15 box): 10:15 to 15:15; 10:15 means the 1-hour candle from 09:15 to 10:15. On these boxes everything is checked on 1-hour candles only: Bollinger bands, 20 SMA, breakout, S9, S9 BREAKOUT, S9 PERFECT, S9 TRAP and TRAPBOOM (after the first 15-min candle). Any squeeze or flatness tick uses the 1-hour candle before N with the 1H settings. PP, R3 and S3 come from the previous week's high, low and close (weekly PP), not the previous day. There is no VWAP check on 1-hour candles: S9 is a green or red candle holding 20 SMA and weekly PP, and S9 BREAKOUT needs only the band, 20 SMA and weekly PP. 15-min and 5-min candles keep the VWAP check. The short 15:15 to 15:30 candle has no box. The results line above the table shows which date and candle you are looking at.</p>
     <h3 class="pt">2. Setup</h3>
     <ul>
       <li><b>Pre-breakout (N-1) + breakout (N):</b> the ticked conditions must pass at candle N-1 (default 15M squeeze + 15M flat), and candle N must close outside the Bollinger band. An up breakout counts only on a green candle (close above open), a down breakout only on a red candle.</li>
@@ -292,7 +292,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>S9 candle:</b> the range of the 15-min (or 5-min) candle, wicks included, holds both the 20 SMA and PP. A green candle closing above VWAP is a bullish S9; a red candle closing below VWAP is a bearish S9.</li>
       <li><b>S9 BREAKOUT:</b> a green candle that closes above the upper band, the 20 SMA, PP and VWAP (bullish), or a red candle that closes below the lower band, the 20 SMA, PP and VWAP (bearish). The candle does not need to cross the 20 SMA or PP; only the S9 candle needs that.</li>
       <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes above R3 when bullish, or below S3 when bearish.</li>
-      <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9, up to candle N, formed on the opposite side, on the same timeframe: a 15-min row looks only at 15-min candles, a 5-min row only at the 5-min candles from 09:20 to 10:00. Only candles up to N are checked, so the label shows from the candle where the opposite S9 formed. On a row that shows S9 TRAP, an S9 BREAKOUT or S9 PERFECT on the same side as the day's first S9 is not shown, because that breakout was trapped. One on the opposite side still shows.</li>
+      <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9, up to candle N, formed on the opposite side, on the same timeframe: a 15-min row looks only at 15-min candles, a 5-min row only at the 5-min candles (09:20 and 09:25). Only candles up to N are checked, so the label shows from the candle where the opposite S9 formed. On a row that shows S9 TRAP, an S9 BREAKOUT or S9 PERFECT on the same side as the day's first S9 is not shown, because that breakout was trapped. One on the opposite side still shows.</li>
       <li><b>TRAPBOOM</b> (label): the day's first 15-min candle (09:15 to 09:30) is red with open = high, and later the same day, up to candle N, a bullish S9 candle or S9 BREAKOUT forms: green TRAPBOOM. The mirror (first candle green with open = low, then a bearish S9 or S9 BREAKOUT) gives a red TRAPBOOM. "Open = high" allows a small gap: 2 points or 0.1% of the open, whichever is smaller. A 15-min row looks only at later 15-min candles (from 09:45); a 5-min row only at later 5-min candles (09:35 to 10:00).</li>
       <li><b>Side:</b> both, bullish only or bearish only.</li>
       <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to keep only stocks with that label at candle N. To see every stock with that label, set Show to "All stocks" and tick it.</li>
@@ -333,7 +333,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
     <ul>
       <li>By default the list is ordered by the Candle % column (length of candle N, high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" (in Setup) or "Back to default page" (in Settings and filters) to get this order back. Both put every setting and filter back to default.</li>
       <li>Tap a column name to sort low to high; tap again for high to low.</li>
-      <li>At first the table shows only Symbol, Candle % (high minus low of candle N, as % of its close), Price, R3-PP %, the results and Labels. The "Show 5M–1H columns" button next to search opens all 5M, 15M and 1H columns together; press again to hide them. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
+      <li>At first the table shows only Symbol, Candle % (high minus low of candle N, as % of its close), Price, R3-PP %, the results and Labels. The "Show 1H and Day columns" button next to search opens the 1H columns and the Day columns together; press again to hide them. Day columns use daily candles: Bollinger band (20, 2) on the closes of the earlier days plus the close of candle N, squeeze against the average width of the last 20 days (green above 30%, same as ratio 0.7) and flatness over the last 8 days (green below 0.2%). They need about 39 days of data, so early dates show a dash. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
       <li>Green cells pass your settings. Labels: S9 (green bullish, red bearish), S9 BREAKOUT, S9 PERFECT, S9 TRAP, BO ↑ / BO ↓, PRE, INDEX.</li>
       <li>Tap a row to see that day's chart and the result of every later candle.</li>
       <li>NIFTY, BANKNIFTY and SENSEX appear on top in yellow rows.</li>
@@ -380,18 +380,13 @@ const COLS=[
   {k:"cs",t:"Candle %",sub:"high-low N",d:2},
   {k:"c",t:"Price",sub:"close N",d:2},
   {k:"r3",t:"R3-PP %",sub:"today",d:2},
-  {k:"sq5",grp:1,t:"5M",sub:"Sq %",d:1,hit:"S5"},
-  {k:"bw5",grp:1,t:"5M",sub:"BBW %",d:2},
-  {k:"fl5",grp:1,t:"5M",sub:"Flat %",d:3,hit:"F5"},
-  {k:"pps5",grp:1,t:"5M",sub:"PP-SMA %",d:3,hit:"P5"},
-  {k:"sq15",grp:1,t:"15M",sub:"Sq %",d:1,hit:"S15"},
-  {k:"bw15",grp:1,t:"15M",sub:"BBW %",d:2},
-  {k:"fl15",grp:1,t:"15M",sub:"Flat %",d:3,hit:"F15"},
-  {k:"pps15",grp:1,t:"15M",sub:"PP-SMA %",d:3,hit:"P15"},
   {k:"sq1h",grp:1,t:"1H",sub:"Sq %",d:1,hit:"S1H"},
   {k:"bw1h",grp:1,t:"1H",sub:"BBW %",d:2},
   {k:"fl1h",grp:1,t:"1H",sub:"Flat %",d:3,hit:"F1H"},
   {k:"pps1h",grp:1,t:"1H",sub:"PP-SMA %",d:3,hit:"P1H"},
+  {k:"sqd",grp:1,t:"Day",sub:"Sq %",d:1,hit:"SD"},
+  {k:"bwd",grp:1,t:"Day",sub:"BBW %",d:2},
+  {k:"fld",grp:1,t:"Day",sub:"Flat %",d:3,hit:"FD"},
   {k:"mfe",t:"Max fav %",sub:"after N",d:2,sign:1},
   {k:"mae",t:"Max adv %",sub:"after N",d:2,sign:1},
   {k:"end",t:"End %",sub:"last candle",d:2,sign:1},
@@ -503,6 +498,8 @@ function st5(S,di,k,L,N){
   const i=S.c5.pos[d5*75+3*k+2];if(i<0)return null;
   return stArr(S.c5.b,i,L,N);
 }
+// Day columns: daily BB(20,2) on previous days' closes plus the close of candle N; squeeze vs 20-day average width, flatness over 8 days
+function stDay(S,di,price){const t=[];for(let q=0;q<di;q++){const r=S.d[q];if(r)t.push(r[2])}t.push(price);return t.length>=39?stSeries(t,20,8):null}
 // BB stats from a close series t (last value = current price)
 function stSeries(t,L,N){
   const T=t.length,up=[],mid=[],lo=[],bw=[];
@@ -661,12 +658,12 @@ function preOkH(want,f){const nS=want.pre.some(t=>t[1][0]==="S"),nF=want.pre.som
 function s9AtH(S,ih,pp){
   if(!isFinite(pp))return 0;const m=S.hb.mid[ih];
   if(!(S.HL[ih]<=m&&m<=S.HH[ih]&&S.HL[ih]<=pp&&pp<=S.HH[ih]))return 0;
-  const c=S.HC[ih],o=S.HO[ih],vw=S.HVW[ih],h=isFinite(vw);
-  if(c>o&&(!h||c>vw))return 1;if(c<o&&(!h||c<vw))return -1;return 0;
+  const c=S.HC[ih],o=S.HO[ih];   // no VWAP check on 1-hour candles (user: "Vwap hata do")
+  return c>o?1:c<o?-1:0;
 }
 function s9bAtH(S,ih,pp){
-  const b=S.hb,c=S.HC[ih],o=S.HO[ih],vw=S.HVW[ih],h=isFinite(vw),m=b.mid[ih];if(!isFinite(pp)||!isFinite(m))return 0;
-  return c>b.up[ih]&&c>o&&c>m&&c>pp&&(!h||c>vw)?1:c<b.lo[ih]&&c<o&&c<m&&c<pp&&(!h||c<vw)?-1:0;
+  const b=S.hb,c=S.HC[ih],o=S.HO[ih],m=b.mid[ih];if(!isFinite(pp)||!isFinite(m))return 0;
+  return c>b.up[ih]&&c>o&&c>m&&c>pp?1:c<b.lo[ih]&&c<o&&c<m&&c<pp?-1:0;
 }
 // candle N = 1-hour candle g (0..5 = 09:15-10:15 .. 14:15-15:15); only 1-hour candles are used, PP/R3/S3 from the previous week
 function evalAtH(S,di,g,P,want){
@@ -681,10 +678,9 @@ function evalAtH(S,di,g,P,want){
   const prev=di>0?S.d[di-1]:null;if(prev&&S.first[di]>=0)gap=(S.O[S.first[di]]-prev[2])/prev[2]*100;
   const pps1h=isFinite(pp)?Math.abs(pp-h.mid)/pp*100:NaN;
   f.P5=isFinite(P.pps5)&&pps1h<=P.pps5;f.P15=isFinite(P.pps15)&&pps1h<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
-  const s9=s9AtH(S,ih,pp),vw=S.HVW[ih],hasVW=isFinite(vw),sm=b.mid[ih];
-  const s9b=dir===1&&c>sm&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<sm&&c<pp&&(!hasVW||c<vw)?-1:0;
+  const s9=s9AtH(S,ih,pp),s9b=s9bAtH(S,ih,pp);
   const s9p=s9b===1&&c>R3?1:s9b===-1&&c<S3?-1:0;
-  return {S,di,i:S.HE[ih],ih,g,k:-1,tf:60,min:615+60*g,c,o,hi:S.HH[ih],lw:S.HL[ih],f,dir,pre,a:null,a5:null,h,pp,r3,R3,S3,gap,pps5:NaN,pps15:NaN,pps1h,s9,s9b,s9p,s9nv:(s9!==0||s9b!==0)&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
+  return {S,di,i:S.HE[ih],ih,g,k:-1,tf:60,min:615+60*g,c,o,hi:S.HH[ih],lw:S.HL[ih],f,dir,pre,a:null,a5:null,h,pp,r3,R3,S3,gap,pps5:NaN,pps15:NaN,pps1h,s9,s9b,s9p,s9nv:false,vw:NaN};
 }
 const tlabel=e=>e.tf===5?SLOT5[e.j]:e.tf===60?HSLOT[e.g]:SLOT[e.k];
 function sideOk(v,side){return side==="both"?v!==0:side==="up"?v===1:v===-1}
@@ -743,7 +739,7 @@ function scanDay(di,tv,C){
       // time order: 15-min candles all day, 5-min candles 09:20..10:00 (15-min first when both end together)
       else for(let m=560;m<=930&&!e;m+=5){
         if(m>=570&&(m-570)%15===0){const k=(m-570)/15;if(k<=lastK){e=tryK(k);if(e&&e.k!==k)e=null}}
-        if(!e&&has5&&m<=600){const j=(m-560)/5;if(j<=lastJ)e=tryJ(j)}
+        if(!e&&has5&&m<=565){const j=(m-560)/5;if(j<=lastJ)e=tryJ(j)}
       }
     }else if(tv==="lad"){
       // Ladder: the setup must form on the first 5-min (09:15-09:20), 10-min (09:15-09:25) and 15-min (09:15-09:30) candles, same side
@@ -756,9 +752,10 @@ function scanDay(di,tv,C){
     else if(lastK>=0)e=tryK(Math.min(+tv,lastK));
     if(!e)continue;
     const dir=sigDir(e,C.mode),res=resultE(S,e,dir);
+    e.dy=stDay(S,di,e.c);e.f.SD=!!e.dy&&e.dy.sq>30;e.f.FD=!!e.dy&&e.dy.fl<0.2;
     const rg=e.hi-e.lw,r={S,e,dir,s:S.s,t:e.min+(e.tf===5?0:0.1),tl:tlabel(e),tf:e.lad?"L":e.tf,c:e.c,cs:rg/e.c*100,wk:rg>0?(rg-Math.abs(e.c-e.o))/rg*100:0,gap:e.gap,vw:e.vw,r3:e.r3,pps5:e.pps5,pps15:e.pps15,pps1h:e.pps1h,
       sq5:e.a5?e.a5.sq:NaN,bw5:e.a5?e.a5.bw:NaN,fl5:e.a5?e.a5.fl:NaN,
-      sq15:e.a?e.a.sq:NaN,bw15:e.a?e.a.bw:NaN,fl15:e.a?e.a.fl:NaN,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,
+      sq15:e.a?e.a.sq:NaN,bw15:e.a?e.a.bw:NaN,fl15:e.a?e.a.fl:NaN,sq1h:e.h?e.h.sq:NaN,bw1h:e.h?e.h.bw:NaN,fl1h:e.h?e.h.fl:NaN,sqd:e.dy?e.dy.sq:NaN,bwd:e.dy?e.dy.bw:NaN,fld:e.dy?e.dy.fl:NaN,
       mfe:res?res.mfe:NaN,mae:res?res.mae:NaN,end:res?res.end:NaN,tags:[]};
     if(S.idx)r.tags.push(["INDEX","idx"]);
     if(e.lad)r.tags.push(["LADDER 5·10·15","pre"]);
@@ -899,7 +896,7 @@ function openSheet(r){
   $("shMeta").textContent=`${dayText(di)} · candle N ${tlabel(e)}${e.tf===5?" (5-min)":e.tf===60?" (1-hour, "+HSPAN[e.g]+", weekly PP)":" (15-min)"} · close ${fmt(e.c,2)}`+(isFinite(e.vw)?` · VWAP ${fmt(e.vw,2)}%`:"")+(dir?"":" · no signal, moves shown from this close");
   const res=resultE(S,e,dir);
   $("shKpi").innerHTML=res?`<div>Max fav<b>${fmt(res.mfe,2)}%</b></div><div>Max adv<b>${fmt(res.mae,2)}%</b></div><div>End<b>${fmt(res.end,2)}%</b></div>`:
-    `<div>15M squeeze<b>${fmt(e.a.sq,1)}%</b></div><div>15M flat<b>${fmt(e.a.fl,3)}%</b></div><div>15M PP-SMA<b>${fmt(e.pps15,3)}%</b></div>`;
+    (e.tf===60?`<div>1H squeeze<b>${fmt(e.h.sq,1)}%</b></div><div>1H flat<b>${fmt(e.h.fl,3)}%</b></div><div>1H PP-SMA<b>${fmt(e.pps1h,3)}%</b></div>`:`<div>15M squeeze<b>${fmt(e.a.sq,1)}%</b></div><div>15M flat<b>${fmt(e.a.fl,3)}%</b></div><div>15M PP-SMA<b>${fmt(e.pps15,3)}%</b></div>`);
   const c0=e.c,sgn=dir||1;
   let best=-Infinity,worst=Infinity,html="";
   for(const [lb,bh,bl,bc] of laterBars(S,e)){
@@ -913,8 +910,18 @@ function openSheet(r){
 function closeSheet(){$("sheet").hidden=true;shown=null}
 function drawChart(){
   if(!shown)return;
-  const svg=$("chart"),W=svg.clientWidth||600,Hh=230,S=shown.S,e=shown.e,di=e.di;
-  const f=S.first[di],l=S.last[di],from=Math.max(19,f-6),idx=[];for(let j=from;j<=l;j++)idx.push(j);
+  const svg=$("chart"),W=svg.clientWidth||600,Hh=230,S0=shown.S,e=shown.e,di=e.di;
+  // 1-hour rows: 1-hour candles of the previous day and this day; otherwise 15-min candles
+  let S=S0,f,l,from,cur=e.i,lab;
+  if(e.tf===60){
+    const hs=g=>S0.hidx[di*7+g];let pf=-1;for(let g=0;g<7&&di>0;g++){const q=S0.hidx[(di-1)*7+g];if(q>=0){pf=q;break}}
+    f=hs(0);l=-1;for(let g=6;g>=0;g--){if(hs(g)>=0){l=hs(g);break}}
+    if(PART&&DATES[di]===PART.date)for(let g=6;g>=0;g--){const q=hs(g);if(q>=0&&4*g+3<=PART.k){l=q;break}}
+    from=Math.max(19,pf>=0?pf:f-7);cur=e.ih;
+    S={L:S0.HL,H:S0.HH,O:S0.HO,C:S0.HC,b:S0.hb,VW:S0.HVW};
+    lab=[];for(const d of [di-1,di])for(let g=0;g<7;g++){const q=d>=0?S0.hidx[d*7+g]:-1;if(q>=0&&(g===0||g===3))lab.push([q,(d<di?"prev ":"")+["10:15","11:15","12:15","13:15","14:15","15:15","15:30"][g]])}
+  }else{f=S.first[di];l=S.last[di];from=Math.max(19,f-6)}
+  const idx=[];for(let j=from;j<=l;j++)idx.push(j);
   if(!idx.length)return;
   const pp=e.pp;
   let mn=Infinity,mx=-Infinity;
@@ -922,10 +929,10 @@ function drawChart(){
   if(isFinite(pp)){mn=Math.min(mn,pp);mx=Math.max(mx,pp)}
   const padL=4,padR=56,padT=8,padB=20,n=idx.length,cw=(W-padL-padR)/n;
   const y=v=>padT+(mx-v)/(mx-mn||1)*(Hh-padT-padB),x=p=>padL+cw*(p+.5);
-  let s=idx.indexOf(e.i)>=0?`<rect x="${x(idx.indexOf(e.i))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#5b626c" opacity=".18"/>`:"";
+  let s=idx.indexOf(cur)>=0?`<rect x="${x(idx.indexOf(cur))-cw/2}" y="${padT}" width="${cw}" height="${Hh-padT-padB}" fill="#5b626c" opacity=".18"/>`:"";
   if(f>from)s+=`<line x1="${padL+cw*(f-from)}" x2="${padL+cw*(f-from)}" y1="${padT}" y2="${Hh-padB}" stroke="currentColor" opacity=".25"/>`;
   for(const key of ["up","mid","lo"]){const pts=idx.map((j,p)=>`${x(p).toFixed(1)},${y(S.b[key][j]).toFixed(1)}`).join(" ");s+=`<polyline points="${pts}" fill="none" stroke="#8a93a8" stroke-width="${key==="mid"?1.6:1}"/>`}
-  const vpts=idx.map((j,p)=>j>=f&&isFinite(S.VW[j])?`${x(p).toFixed(1)},${y(S.VW[j]).toFixed(1)}`:null).filter(Boolean).join(" ");
+  const vpts=e.tf===60?"":idx.map((j,p)=>j>=f&&isFinite(S.VW[j])?`${x(p).toFixed(1)},${y(S.VW[j]).toFixed(1)}`:null).filter(Boolean).join(" ");
   if(vpts)s+=`<polyline points="${vpts}" fill="none" stroke="#e07b00" stroke-width="1.4"/>`;
   if(isFinite(pp))s+=`<line x1="${padL}" x2="${W-padR}" y1="${y(pp)}" y2="${y(pp)}" stroke="currentColor" stroke-dasharray="4 3" opacity=".7"/><text x="${W-padR+4}" y="${y(pp)+4}">PP ${pp.toFixed(1)}</text>`;
   idx.forEach((j,p)=>{
@@ -933,7 +940,8 @@ function drawChart(){
     s+=`<line x1="${x(p)}" x2="${x(p)}" y1="${y(S.H[j])}" y2="${y(S.L[j])}" stroke="${col}"/><rect x="${x(p)-bw/2}" y="${y(Math.max(o,c))}" width="${bw}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`;
   });
   s+=`<text x="${W-padR+4}" y="${padT+10}">${mx.toFixed(1)}</text><text x="${W-padR+4}" y="${Hh-padB}">${mn.toFixed(1)}</text>`;
-  for(const kk of [0,8,16,24]){const p=idx.findIndex(j=>S.bslot[j]===di*25+kk);if(p>=0)s+=`<text x="${x(p)}" y="${Hh-5}" text-anchor="middle">${SLOT[kk]}</text>`}
+  if(lab){for(const [q,t] of lab){const p=idx.indexOf(q);if(p>=0)s+=`<text x="${x(p)}" y="${Hh-5}" text-anchor="middle">${t}</text>`}}
+  else for(const kk of [0,8,16,24]){const p=idx.findIndex(j=>S.bslot[j]===di*25+kk);if(p>=0)s+=`<text x="${x(p)}" y="${Hh-5}" text-anchor="middle">${SLOT[kk]}</text>`}
   svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`);svg.style.color=getComputedStyle(document.body).color;svg.innerHTML=s;
 }
 const chartRO=new ResizeObserver(()=>{if(shown)drawChart()});chartRO.observe($("chart"));
@@ -953,13 +961,14 @@ function liveTill(){const a=PART.k>=0?SLOT[PART.k]:"",b=PART.k5>=0?SLOT5[PART.k5
 function ladOK(di){const live=PART&&DATES[di]===PART.date;return !!(D5&&D5IDX[DATES[di]]!==undefined)&&(!live||(PART.k>=0&&PART.k5>=2))}
 function fillTimes(){
   const live=PART&&DATES[DI]===PART.date,m=live?PART.k:24,m5=live?PART.k5:8,has5=!!(D5&&D5IDX[DATES[DI]]!==undefined);
-  if(TM!=="lad"&&(TM[0]==="f"?!has5||+TM.slice(1)>m5:TM[0]==="h"?4*+TM.slice(1)+3>m:+TM>m))TM="lad";
+  if(TM!=="lad"&&(TM[0]==="f"?!has5||+TM.slice(1)>Math.min(m5,1):TM[0]==="h"?4*+TM.slice(1)+3>m:+TM>m))TM="lad";
   let h=`<button type="button" class="ld" data-k="lad" title="09:30: same setup on the first 5-min, 10-min and 15-min candles" aria-pressed="${TM==="lad"}"${D5&&!ladOK(DI)?" disabled":""}>5·10·15</button>`;
   h+=HSLOT.map((t,g)=>4*g+3<=m?`<button type="button" class="ch" data-k="h${g}" title="1-hour candle ${HSPAN[g]}" aria-pressed="${"h"+g===TM}">${t}</button>`:"").join("");
   if(!D5)h+=`<span class="cl">5-min candles: ${D5ERR?"could not load, please reload the page":"loading…"}</span>`;
   else if(!has5)h+=`<span class="cl">5-min candles: only for ${esc(dayText(D5IDX[DATES[ND-1]]!==undefined?DATES.indexOf(D5[0]):ND-1))} onwards</span>`;
-  if(has5&&m5>=0)h+=`<span class="cl">5-min candles</span>`+SLOT5.slice(0,m5+1).map((t,j)=>`<button type="button" class="c5" data-k="f${j}" aria-pressed="${"f"+j===TM}">${t}</button>`).join("");
-  if(m>=0)h+=`<span class="cl">15-min candles</span>`+SLOT.slice(0,m+1).map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===TM}">${t}</button>`).join("");
+  // only the first two 5-min candles (09:20, 09:25) have boxes, in the 15-min row
+  const f5=has5&&m5>=0?SLOT5.slice(0,Math.min(m5,1)+1).map((t,j)=>`<button type="button" class="c5" data-k="f${j}" title="5-min candle" aria-pressed="${"f"+j===TM}">${t}</button>`).join(""):"";
+  if(m>=0||f5)h+=`<span class="cl">Candles (light blue = 5-min)</span>`+f5+SLOT.slice(0,m+1).map((t,k)=>`<button type="button" data-k="${k}" aria-pressed="${String(k)===TM}">${t}</button>`).join("");
   $("chips").innerHTML=h;
 }
 function setDay(i){
@@ -992,7 +1001,7 @@ for(const id of Object.keys(DEF))$(id).addEventListener("input",compute);
 for(const id of ["mode","side","g_on"])$(id).addEventListener("change",compute);
 for(const [id] of [...PRE,...MUST])$(id).addEventListener("change",compute);
 $("q").addEventListener("input",render);
-$("gcols").addEventListener("click",()=>{GCOLS=!GCOLS;$("gcols").setAttribute("aria-pressed",String(GCOLS));$("gcols").textContent=GCOLS?"Hide 5M–1H columns":"Show 5M–1H columns";render()});
+$("gcols").addEventListener("click",()=>{GCOLS=!GCOLS;$("gcols").setAttribute("aria-pressed",String(GCOLS));$("gcols").textContent=GCOLS?"Hide 1H and Day columns":"Show 1H and Day columns";render()});
 function resetAll(){
   for(const id in DEF)$(id).value=DEF[id];for(const id in SEL)$(id).value=SEL[id];
   for(const [id] of PRE)$(id).checked=PREDEF[id];for(const [id] of MUST)$(id).checked=false;$("g_on").checked=false;
