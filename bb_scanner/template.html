@@ -290,6 +290,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>S9 BREAKOUT:</b> a green candle that closes above the upper band, the 20 SMA, PP and VWAP (bullish), or a red candle that closes below the lower band, the 20 SMA, PP and VWAP (bearish). The candle does not need to cross the 20 SMA or PP; only the S9 candle needs that.</li>
       <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes above R3 when bullish, or below S3 when bearish.</li>
       <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9 formed on the opposite side.</li>
+      <li><b>TRAPBOOM</b> (label): the day's first 15-min candle (09:15 to 09:30) is red with open = high, and later the same day, up to candle N, a bullish S9 candle or S9 BREAKOUT forms: green TRAPBOOM. The mirror (first candle green with open = low, then a bearish S9 or S9 BREAKOUT) gives a red TRAPBOOM. "Open = high" allows a small gap: 2 points or 0.1% of the open, whichever is smaller. Later candles count from 09:35 (5-min) and 09:45 (15-min).</li>
       <li><b>Side:</b> both, bullish only or bearish only.</li>
       <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to keep only stocks with that label at candle N. To see every stock with that label, set Show to "All stocks" and tick it.</li>
     </ul>
@@ -545,6 +546,25 @@ function s9At5(c5,E,i5,pp){
 }
 // S9 TRAP: the day's first S9 (5-min 09:20-10:00 and 15-min candles, in time order) is followed,
 // up to minute `upto`, by an S9 on the other side
+// S9 BREAKOUT direction of any 15-min bar i / any of the first 9 5-min candles (same rule as at candle N)
+function s9bAt(S,i,pp){
+  const b=S.b,c=S.C[i],o=S.O[i],vw=S.VW[i],h=isFinite(vw),m=b.mid[i];if(!isFinite(pp)||!isFinite(m))return 0;
+  return c>b.up[i]&&c>o&&c>m&&c>pp&&(!h||c>vw)?1:c<b.lo[i]&&c<o&&c<m&&c<pp&&(!h||c<vw)?-1:0;
+}
+function s9bAt5(c5,E,i5,pp){
+  const b=c5.b,c=E.c,m=b.mid[i5],h=isFinite(E.vw);if(!isFinite(pp)||!isFinite(m))return 0;
+  return c>b.up[i5]&&c>E.o&&c>m&&c>pp&&(!h||c>E.vw)?1:c<b.lo[i5]&&c<E.o&&c<m&&c<pp&&(!h||c<E.vw)?-1:0;
+}
+// TRAPBOOM: the day's first 15-min candle is red with open = high (within min(2 points, 0.1% of open)) and later, up to minute
+// `upto`, a bullish S9 or S9 BREAKOUT forms -> 1. Mirror: first candle green with open = low, later a bearish one -> -1.
+function trapboomAt(S,di,pp,upto){
+  const f=S.first[di];if(f<0||S.bslot[f]!==di*25||!isFinite(pp))return 0;
+  const O=S.O[f],tol=Math.min(2,0.001*O);
+  const side=S.C[f]<O&&S.H[f]-O<=tol?1:S.C[f]>O&&O-S.L[f]<=tol?-1:0;if(!side)return 0;
+  for(let i=f+1;i<=S.last[di];i++){if(570+15*(S.bslot[i]%25)>upto)break;if(s9At(S,i,pp)===side||s9bAt(S,i,pp)===side)return side}
+  if(S.c5&&D5){const d5=D5IDX[DATES[di]];if(d5!==undefined)for(let j=3;j<9;j++){if(560+5*j>upto)break;const k=d5*75+j,E=S.c5.E[k];if(!E)continue;const i5=S.c5.pos[k];if(s9At5(S.c5,E,i5,pp)===side||s9bAt5(S.c5,E,i5,pp)===side)return side}}
+  return 0;
+}
 function trapAt(S,di,pp,upto){
   const ev=[];
   if(S.c5&&D5){const d5=D5IDX[DATES[di]];if(d5!==undefined)for(let j=0;j<9;j++){const key=d5*75+j,E=S.c5.E[key];if(E)ev.push([560+5*j,1,s9At5(S.c5,E,S.c5.pos[key],pp)])}}
@@ -703,6 +723,8 @@ function scanDay(di,tv,C){
     else if(e.s9===1)r.tags.push(["S9"+st,"s9u"]);else if(e.s9===-1)r.tags.push(["S9"+st,"s9d"]);
     e.trap=trapAt(S,di,e.pp,tv==="all"?9999:e.min);
     if(e.trap)r.tags.push(["S9 TRAP","trap"]);
+    e.boom=trapboomAt(S,di,e.pp,tv==="all"?9999:e.min);
+    if(e.boom)r.tags.push(["TRAPBOOM",e.boom>0?"s9u":"s9d"]);
     if(e.dir===1)r.tags.push(["BO ↑",""]);if(e.dir===-1)r.tags.push(["BO ↓","dn"]);
     if(e.pre&&C.want.pre.length)r.tags.push(["PRE","pre"]);
     for(const t of ["S5","F5","S15","F15","S1H","F1H"])if(e.f[t])r.tags.push([t,""]);

@@ -93,3 +93,4 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
 - Time column replaced by "Candle %" (high-low of candle N / close, 22 Dec 8:34 PM user); default order = that column ascending (pri, wick on exact ties). Ladder rows use the 15-min candle for Candle %.
 - "Back to default page" button (#reset2) in Settings and filters; same resetAll() as Setup reset: settings, filters, setup, sort, search, 5M-1H columns hidden, Ladder 09:30.
 - Show dropdown no longer has S9 / S9 BREAKOUT / S9 PERFECT (user 22 Dec 9 PM); use Show "All stocks" + tick under "Also needed at candle N". Old saved mode values are ignored on restore.
+- TRAPBOOM label (24 Dec, user confirmed side): first 15-min candle red with open=high (tol = min(2 points, 0.1% of open)) and later, up to candle N, a bullish S9 or S9 BREAKOUT (5-min from 09:35, 15-min from 09:45) -> green tag; mirror (green, open=low, then bearish) -> red tag.
