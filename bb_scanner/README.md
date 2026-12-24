@@ -94,3 +94,4 @@ Short Hinglish: the link and the data date (latest), any failed symbols or bhavc
 - "Back to default page" button (#reset2) in Settings and filters; same resetAll() as Setup reset: settings, filters, setup, sort, search, 5M-1H columns hidden, Ladder 09:30.
 - Show dropdown no longer has S9 / S9 BREAKOUT / S9 PERFECT (user 22 Dec 9 PM); use Show "All stocks" + tick under "Also needed at candle N". Old saved mode values are ignored on restore.
 - TRAPBOOM label (24 Dec, user confirmed side): first 15-min candle red with open=high (tol = min(2 points, 0.1% of open)) and later, up to candle N, a bullish S9 or S9 BREAKOUT (5-min from 09:35, 15-min from 09:45) -> green tag; mirror (green, open=low, then bearish) -> red tag.
+- S9 TRAP (24 Dec): always checked up to candle N only (backtest too, no look-ahead). A candle showing S9 TRAP gets s9b=s9p=0 (no S9 BREAKOUT/PERFECT label or filter match), per user "breakout ko hi to trap kiya hai".
