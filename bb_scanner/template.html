@@ -289,7 +289,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>S9 candle:</b> the range of the 15-min (or 5-min) candle, wicks included, holds both the 20 SMA and PP. A green candle closing above VWAP is a bullish S9; a red candle closing below VWAP is a bearish S9.</li>
       <li><b>S9 BREAKOUT:</b> a green candle that closes above the upper band, the 20 SMA, PP and VWAP (bullish), or a red candle that closes below the lower band, the 20 SMA, PP and VWAP (bearish). The candle does not need to cross the 20 SMA or PP; only the S9 candle needs that.</li>
       <li><b>S9 PERFECT:</b> an S9 BREAKOUT that closes above R3 when bullish, or below S3 when bearish.</li>
-      <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9, up to candle N, formed on the opposite side. Only candles up to N are checked. A row that shows S9 TRAP is never also called S9 BREAKOUT or S9 PERFECT, because that breakout was trapped.</li>
+      <li><b>S9 TRAP</b> (label): the day's first S9 formed on one side and a later S9, up to candle N, formed on the opposite side. Only candles up to N are checked. On a row that shows S9 TRAP, an S9 BREAKOUT or S9 PERFECT on the same side as the day's first S9 is not shown, because that breakout was trapped. One on the opposite side still shows.</li>
       <li><b>TRAPBOOM</b> (label): the day's first 15-min candle (09:15 to 09:30) is red with open = high, and later the same day, up to candle N, a bullish S9 candle or S9 BREAKOUT forms: green TRAPBOOM. The mirror (first candle green with open = low, then a bearish S9 or S9 BREAKOUT) gives a red TRAPBOOM. "Open = high" allows a small gap: 2 points or 0.1% of the open, whichever is smaller. Later candles count from 09:35 (5-min) and 09:45 (15-min).</li>
       <li><b>Side:</b> both, bullish only or bearish only.</li>
       <li><b>Also needed at candle N:</b> tick S9, S9 BREAKOUT or S9 PERFECT to keep only stocks with that label at candle N. To see every stock with that label, set Show to "All stocks" and tick it.</li>
@@ -570,8 +570,8 @@ function trapAt(S,di,pp,upto){
   if(S.c5&&D5){const d5=D5IDX[DATES[di]];if(d5!==undefined)for(let j=0;j<9;j++){const key=d5*75+j,E=S.c5.E[key];if(E)ev.push([560+5*j,1,s9At5(S.c5,E,S.c5.pos[key],pp)])}}
   if(S.first[di]>=0)for(let i=S.first[di];i<=S.last[di];i++)ev.push([570+15*(S.bslot[i]%25),0,s9At(S,i,pp)]);
   ev.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-  let first=0;for(const [m,,v] of ev){if(m>upto)break;if(!v)continue;if(!first)first=v;else if(v===-first)return true}
-  return false;
+  let first=0;for(const [m,,v] of ev){if(m>upto)break;if(!v)continue;if(!first)first=v;else if(v===-first)return first}
+  return 0;
 }
 function evalAt(S,di,k,P,want){
   const i=S.pos[di*25+k];if(i<1||S.bslot[i]<di*25)return null;
@@ -692,8 +692,9 @@ function scanDay(di,tv,C){
   const has5=!!(D5&&D5IDX[DATES[di]]!==undefined),out=[];tv=String(tv);
   for(const S of STK){
     let e=null;
-    // S9 TRAP is checked up to candle N only; a candle that shows S9 TRAP is not an S9 BREAKOUT / S9 PERFECT (the breakout was trapped)
-    const fin=x=>{if(x){x.P=C.P;x.trap=trapAt(S,di,x.pp,x.min);if(x.trap){x.s9b=0;x.s9p=0}}return x&&passes(x,C.mode,C.side,C.must,C.want)?x:null};
+    // S9 TRAP is checked up to candle N only; trapAt gives the side of the day's first S9. On a TRAP candle an S9 BREAKOUT / S9 PERFECT
+    // on that first side is dropped (that breakout was trapped); one on the opposite side stays
+    const fin=x=>{if(x){x.P=C.P;x.trap=trapAt(S,di,x.pp,x.min);if(x.trap){if(x.s9b===x.trap)x.s9b=0;if(x.s9p===x.trap)x.s9p=0}}return x&&passes(x,C.mode,C.side,C.must,C.want)?x:null};
     const tryK=k=>fin(evalAt(S,di,k,C.P,C.want)),tryJ=j=>fin(evalAt5(S,di,j,C.P,C.want));
     if(tv==="all"){
       if(C.mode==="all")e=lastK>=0?tryK(lastK):has5&&lastJ>=0?tryJ(lastJ):null;
