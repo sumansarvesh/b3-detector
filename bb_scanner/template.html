@@ -81,7 +81,8 @@ td.lab,td.txt{text-align:left;font-family:Inter,sans-serif}
 .tag.s9u{background:#14a44d;color:#fff}
 .tag.s9d{background:#d33a2f;color:#fff}
 .tag.s9bu{background:#0b6b2c;color:#fff}.tag.s9bd{background:#8f1d16;color:#fff}
-.tag.s9p{background:#14a44d;color:#fff;outline:2px solid #f0b400}.tag.s9pd{background:#d33a2f;color:#fff;outline:2px solid #f0b400}
+.tag.s9p{background:#0b6b2c;color:#fff;outline:2px solid #000;outline-offset:0}.tag.s9pd{background:#8f1d16;color:#fff;outline:2px solid #000;outline-offset:0}
+.tag.bou{background:#c9f0d5;color:#0b4a1f}.tag.bod{background:#fbd3cf;color:#7a1610}
 .tag.trap{background:#3a2a00;color:#ffe066}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
 .chips button{min-height:36px;min-width:58px;padding:0 8px;font:500 13px Roboto,sans-serif;border-radius:6px}
@@ -335,7 +336,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li>By default the list is ordered by the Candle % column (length of candle N, high minus low, as % of close), shortest first. When two candles have the same length (to 0.01%), the one with less wick (bald candle) comes first. This works the same for 5-min and 15-min candles. Index rows stay on top. After sorting by a column, press "Reset to default" (in Setup) or "Back to default page" (in Settings and filters) to get this order back. Both put every setting and filter back to default.</li>
       <li>Tap a column name to sort low to high; tap again for high to low.</li>
       <li>At first the table shows only Symbol, Candle % (high minus low of candle N, as % of its close), Price, R3-PP %, the results and Labels. The "Show 1H and Day columns" button next to search opens the 1H columns and the Day columns together; press again to hide them. Day columns use daily candles: Bollinger band (20, 2) on the closes of the earlier days plus the close of candle N, squeeze against the average width of the last 20 days (green above 30%, same as ratio 0.7) and flatness over the last 8 days (green below 0.2%). They need about 39 days of data, so early dates show a dash. There are no Gap or VWAP columns, but the gap filter and the S9 VWAP check still work.</li>
-      <li>Green cells pass your settings. Labels: PC (green bullish, red bearish), BREAKOUT, PC+BREAKOUT, PERFECT, S9 TRAP, TRAPBOOM, BO ↑ / BO ↓, PRE, INDEX.</li>
+      <li>Green cells pass your settings. Labels: PC (green bullish, red bearish), BREAKOUT (light green / light red), PC+BREAKOUT (dark green / dark red), PERFECT (dark green / dark red with a black border), S9 TRAP, TRAPBOOM, BO ↑ / BO ↓, PRE, INDEX.</li>
       <li>Tap a row to see that day's chart and the result of every later candle.</li>
       <li>NIFTY, BANKNIFTY and SENSEX appear on top in yellow rows.</li>
     </ul>
@@ -775,7 +776,7 @@ function scanDay(di,tv,C){
     if(e.lad)r.tags.push(["LADDER 5·10·15","pre"]);
     const st=e.s9nv?"*":"";
     // PC = pivot confluence (the old S9 candle); BREAKOUT = the old S9 BREAKOUT; PC+BREAKOUT when one candle is both
-    if(e.s9b)r.tags.push([(e.s9===e.s9b?"PC+BREAKOUT":"BREAKOUT")+st,e.s9b>0?"s9bu":"s9bd"]);
+    if(e.s9b)r.tags.push(e.s9===e.s9b?["PC+BREAKOUT"+st,e.s9b>0?"s9bu":"s9bd"]:["BREAKOUT"+st,e.s9b>0?"bou":"bod"]);
     else if(e.s9===1)r.tags.push(["PC"+st,"s9u"]);else if(e.s9===-1)r.tags.push(["PC"+st,"s9d"]);
     if(e.s9p)r.tags.push(["PERFECT",e.s9p>0?"s9p":"s9pd"]);
     if(e.trap)r.tags.push(["S9 TRAP","trap"]);
