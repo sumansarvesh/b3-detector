@@ -293,7 +293,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>PC (pivot confluence, the old S9 candle):</b> the range of the candle, wicks included, holds both the 20 SMA and PP. A green candle closing above VWAP is a bullish PC; a red candle closing below VWAP is a bearish PC.</li>
       <li><b>BREAKOUT (the old S9 BREAKOUT):</b> a green candle that closes above the upper band, the 20 SMA, PP and VWAP (bullish), or a red candle that closes below the lower band, the 20 SMA, PP and VWAP (bearish). The candle does not need to cross the 20 SMA or PP.</li>
       <li><b>PC+BREAKOUT:</b> the same candle is both a PC and a BREAKOUT, on the same side.</li>
-      <li><b>PERFECT</b> (green or red): the body of candle N (open to close) crosses the 1-hour 20 SMA and the daily 20 SMA together, or crosses the 1-hour and daily upper bands together (green candle) or lower bands together (red candle). The 1-hour and daily bands use their finished candles plus the close of candle N. Bands are Bollinger (20, 2). It needs about 20 days of daily data.</li>
+      <li><b>PERFECT</b> (green or red), by closes only: the previous candle closed below both the 1-hour 20 SMA and the daily 20 SMA and candle N closes above both (green), or the mirror below both (red). The same counts for the 1-hour and daily upper bands together (green) or lower bands together (red). The 1-hour and daily bands use their finished candles plus the close of candle N. Bands are Bollinger (20, 2). It needs about 20 days of daily data.</li>
       <li><b>S9 TRAP</b> (label): the day's first PC formed on one side and a later PC, up to candle N, formed on the opposite side, on the same timeframe: a 15-min row looks only at 15-min candles, a 5-min row only at the 5-min candles (09:20 and 09:25). Only candles up to N are checked, so the label shows from the candle where the opposite PC formed. On a row that shows S9 TRAP, a BREAKOUT or PERFECT on the same side as the day's first PC is not shown, because that breakout was trapped. One on the opposite side still shows.</li>
       <li><b>TRAPBOOM</b> (label): the day's first 15-min candle (09:15 to 09:30) is red with open = high, and later the same day, up to candle N, a bullish PC or BREAKOUT forms: green TRAPBOOM. The mirror (first candle green with open = low, then a bearish PC or BREAKOUT) gives a red TRAPBOOM. "Open = high" allows a small gap: 2 points or 0.1% of the open, whichever is smaller. A 15-min row looks only at later 15-min candles (from 09:45); a 5-min row only at later 5-min candles (09:35 to 10:00).</li>
       <li><b>Side:</b> both, bullish only or bearish only.</li>
@@ -327,7 +327,7 @@ h3{font:600 16px/1.3 "Space Grotesk",sans-serif;margin:14px 0 6px}
       <li><b>Side = Both:</b> up and down signals both show. "Down only" would hide NHPC.</li>
       <li><b>PC:</b> the 11:00 candle ran from 75.52 to 75.92, so its range holds the 20 SMA (75.53) and PP (75.76). It is green and closed above VWAP (75.66). That makes it a bullish PC.</li>
       <li><b>PC+BREAKOUT:</b> it is also a green candle that closed (75.87) above the upper band (75.80), the 20 SMA (75.53), PP (75.76) and VWAP (75.66).</li>
-      <li><b>PERFECT:</b> not this time. The candle (75.60 to 75.87) stays below the 1-hour 20 SMA (76.12) and the daily 20 SMA (77.36), and below both upper bands (77.31 and 80.28). Ticking "BREAKOUT" under "Also needed at candle N" keeps NHPC in the list, "PERFECT" would hide it.</li>
+      <li><b>PERFECT:</b> not this time. The close (75.87) is below the 1-hour 20 SMA (76.12) and the daily 20 SMA (77.36), and below both upper bands (77.31 and 80.28). Ticking "BREAKOUT" under "Also needed at candle N" keeps NHPC in the list, "PERFECT" would hide it.</li>
       <li><b>S9 TRAP:</b> earlier that day the 09:30 candle was a bearish PC (red, holding SMA and PP, close below VWAP). A later bullish PC is on the opposite side, so the row also shows S9 TRAP.</li>
     </ul>
     <p><b>Step 4, what happened after N.</b> From the 11:00 close of 75.87 to the end of the day: Max fav <span class="n">+1.75%</span> (high 77.20), Max adv <span class="n">-0.33%</span>, End <span class="n">+1.37%</span> (close 76.91). Tap the NHPC row on Home to see every later candle.</p>
@@ -533,17 +533,18 @@ function statesAt5(S,di,j,i5,P,w5,w15,wH){
 function flags(a5,a,h,P){return {S5:!!a5&&a5.sq>(1-P.r5)*100,F5:!!a5&&a5.fl<P.f5,S15:!!a&&a.sq>(1-P.r15)*100,F15:!!a&&a.fl<P.f15,S1H:!!h&&h.sq>(1-P.r1h)*100,F1H:!!h&&h.fl<P.f1h}}
 const needs5=t=>t[1]==="S5"||t[1]==="F5",needs15=t=>t[1]==="S15"||t[1]==="F15",needsH=t=>t[1]==="S1H"||t[1]==="F1H";
 
-// PERFECT: candle N (open o, close c) crosses the 1-hour 20 SMA and the daily 20 SMA together, or the 1-hour and daily
-// upper bands (green) / lower bands (red) together. Hourly and daily bands use the finished candles plus close c.
+// PERFECT (close only): the previous candle's close (pc) was on the other side of both levels and the close c of candle N is
+// beyond both: 1-hour and daily 20 SMA together, or 1-hour and daily upper bands (up) / lower bands (down) together.
+// Hourly and daily bands use the finished candles plus close c.
 function lastBand(t){if(t.length<20)return null;let s=0;for(let j=t.length-20;j<t.length;j++)s+=t[j];const m=s/20;let v=0;for(let j=t.length-20;j<t.length;j++)v+=(t[j]-m)**2;const sd=Math.sqrt(v/20);return {m,up:m+2*sd,lo:m-2*sd}}
-function perfAt(S,di,hBase,o,c){
+function perfAt(S,di,hBase,o,c){   // o = previous candle's close
   if(!isFinite(o)||!isFinite(c)||hBase<19)return 0;
   const hb=lastBand(S.HC.slice(hBase-19,hBase).concat([c]));
   const t=[];for(let q=di-1;q>=0&&t.length<19;q--){const r=S.d[q];if(r)t.unshift(r[2])}
   if(t.length<19||!hb)return 0;t.push(c);const db=lastBand(t);
   const up=(a,b)=>o<a&&c>a&&o<b&&c>b,dn=(a,b)=>o>a&&c<a&&o>b&&c<b;
-  if(c>o&&(up(hb.m,db.m)||up(hb.up,db.up)))return 1;
-  if(c<o&&(dn(hb.m,db.m)||dn(hb.lo,db.lo)))return -1;
+  if(up(hb.m,db.m)||up(hb.up,db.up))return 1;
+  if(dn(hb.m,db.m)||dn(hb.lo,db.lo))return -1;
   return 0;
 }
 // S9 at 15-min bar i: range holds 20 SMA and PP; green above VWAP = 1, red below VWAP = -1 (no volume: VWAP check skipped)
@@ -620,7 +621,7 @@ function evalAt(S,di,k,P,want){
   // S9 BREAKOUT: breakout candle (green above upper band / red below lower band), close also beyond 20 SMA, PP and VWAP;
   // the candle does not have to cross 20 SMA or PP (only the S9 candle needs that)
   const sm=b.mid[i],s9b=dir===1&&c>sm&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<sm&&c<pp&&(!hasVW||c<vw)?-1:0;
-  const s9p=perfAt(S,di,S.hcnt[di*7+Math.min(6,Math.floor(kk/4))],S.O[i],c);
+  const s9p=perfAt(S,di,S.hcnt[di*7+Math.min(6,Math.floor(kk/4))],S.C[i-1],c);
   return {S,di,i,k:kk,tf:15,min:570+15*kk,c,o:S.O[i],hi:S.H[i],lw:S.L[i],f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:(s9!==0||s9b!==0)&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
 // candle N = 5-min candle j (0..8 = 09:20..10:00)
@@ -648,7 +649,7 @@ function evalAt5(S,di,j,P,want){
   // S9 BREAKOUT: breakout candle (green above upper band / red below lower band), close also beyond 20 SMA, PP and VWAP;
   // the candle does not have to cross 20 SMA or PP (only the S9 candle needs that)
   const sm=b.mid[i5],s9b=dir===1&&c>sm&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<sm&&c<pp&&(!hasVW||c<vw)?-1:0;
-  const s9p=perfAt(S,di,S.hcnt[di*7],E.o,c);
+  const s9p=perfAt(S,di,S.hcnt[di*7],c5.C[i5-1],c);
   const kk=Math.floor(j/3),ii=S.pos[di*25+kk];
   return {S,di,i:ii>=0&&S.bslot[ii]===di*25+kk?ii:-1,i5,j,k:-1,tf:5,min:560+5*j,c,o:E.o,hi:E.h,lw:E.l,f,dir,pre,a,a5,h,pp,r3,R3,S3,gap,pps5,pps15,pps1h,s9,s9b,s9p,s9nv:(s9!==0||s9b!==0)&&!hasVW,vw:hasVW?(c-vw)/vw*100:NaN};
 }
@@ -660,7 +661,7 @@ function evalAt10(S,di,P,want,e5){
   const dir=c>b.up[i10]&&c>o?1:c<b.lo[i10]&&c<o?-1:0;
   let s9=0;if(isFinite(pp)&&l<=m&&m<=h&&l<=pp&&pp<=h){if(c>o&&(!hasVW||c>vw))s9=1;else if(c<o&&(!hasVW||c<vw))s9=-1}
   const s9b=dir===1&&c>m&&c>pp&&(!hasVW||c>vw)?1:dir===-1&&c<m&&c<pp&&(!hasVW||c<vw)?-1:0;
-  const s9p=perfAt(S,di,S.hcnt[di*7],o,c);
+  const p0=c5.pos[d5*75],s9p=perfAt(S,di,S.hcnt[di*7],p0>=1?c5.C[p0-1]:NaN,c);
   let pre=true;
   // N-1 for this 10-min candle is the previous day's last candle
   if(want.pre.length){const i0=c5.pos[d5*75];
@@ -694,7 +695,7 @@ function evalAtH(S,di,g,P,want){
   const pps1h=isFinite(pp)?Math.abs(pp-h.mid)/pp*100:NaN;
   f.P5=isFinite(P.pps5)&&pps1h<=P.pps5;f.P15=isFinite(P.pps15)&&pps1h<=P.pps15;f.P1H=isFinite(P.pps1h)&&pps1h<=P.pps1h;
   const s9=s9AtH(S,ih,pp),s9b=s9bAtH(S,ih,pp);
-  const s9p=perfAt(S,di,ih,o,c);
+  const s9p=perfAt(S,di,ih,S.HC[ih-1],c);
   return {S,di,i:S.HE[ih],ih,g,k:-1,tf:60,min:615+60*g,c,o,hi:S.HH[ih],lw:S.HL[ih],f,dir,pre,a:null,a5:null,h,pp,r3,R3,S3,gap,pps5:NaN,pps15:NaN,pps1h,s9,s9b,s9p,s9nv:false,vw:NaN};
 }
 const tlabel=e=>e.tf===5?SLOT5[e.j]:e.tf===60?HSLOT[e.g]:SLOT[e.k];
